@@ -1,0 +1,11 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { countdown, validateRsvp, safeDirections } from '../src/lib/wedding.js';
+const now = Date.parse('2027-03-01T00:00:00Z');
+test('countdown respects explicit timezone offset', () => assert.deepEqual(countdown('2027-03-02T03:01:02+02:00', now), { days:1,hours:1,minutes:1,seconds:2 }));
+test('countdown never goes negative', () => assert.deepEqual(countdown('2027-02-28T00:00:00Z', now), {days:0,hours:0,minutes:0,seconds:0}));
+test('unconfirmed or ambiguous date is rejected', () => { for (const target of [null,'2027-03-01','invalid','2027-03-01T12:00:00']) assert.equal(countdown(target,now),null); });
+test('RSVP accepts valid name and count', () => assert.deepEqual(validateRsvp({name:'  Example Guest ',attendance:'accept',guests:2}),{value:{name:'Example Guest',attendance:'accept',guests:2}}));
+test('declines normalize headcount to zero', () => assert.equal(validateRsvp({name:'Guest',attendance:'decline',guests:4}).value.guests,0));
+test('invalid attendance, name or count is rejected', () => { for (const entry of [{name:'',attendance:'accept',guests:1},{name:'Guest',attendance:'maybe',guests:1},{name:'Guest',attendance:'accept',guests:0},{name:'Guest',attendance:'accept',guests:5},{name:'Guest',attendance:'accept',guests:1.5}]) assert.ok(validateRsvp(entry).error); });
+test('directions only allow HTTPS trusted map hosts', () => { assert.equal(safeDirections('https://maps.app.goo.gl/example'),'https://maps.app.goo.gl/example'); for (const url of ['javascript:alert(1)','http://maps.google.com','https://maps.google.com.evil.test','https://user@maps.google.com',null]) assert.equal(safeDirections(url),null); });

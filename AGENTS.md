@@ -1,0 +1,3 @@
+# Agent instructions
+
+Read docs/CODEX_IMPLEMENTATION.md before working. Keep wedding content centralized in src/wedding.config.js. Keep preview data generic and do not invent actual dates, venue, identities or photos. Never commit secrets, guest data or private photographs. Preserve reduced motion, keyboard access, mobile responsiveness and RTL support. Use feature branches, run tests/build, and supply screenshots and remaining limitations with each PR. Do not deploy publicly or enable real RSVP until owner approval and security testing. Use original or licensed assets; no scraping or copying the reference. Prefer targeted dependencies and lockfile. Do not overwrite unrelated changes.
