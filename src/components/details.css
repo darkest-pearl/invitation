@@ -1,0 +1,86 @@
+.details {
+  width: min(92vw, 37rem);
+  margin-bottom: 5svh;
+  padding: 2.4rem clamp(1.6rem, 6vw, 4rem);
+  outline: 1px solid var(--gold);
+  outline-offset: -10px;
+  overflow-wrap: anywhere;
+}
+.details section, .details footer {
+  padding-block: 2rem;
+  scroll-margin-block-start: 5rem;
+}
+.details section::after {
+  content: '';
+  display: block;
+  width: 5.5rem;
+  aspect-ratio: 4;
+  margin: 3rem auto -2.6rem;
+  background: url('/assets/ornaments/flourish.svg') center / contain no-repeat;
+}
+.details h2 {
+  color: var(--wine);
+  font: 600 clamp(1.85rem, 6vw, 2.6rem)/1.2 var(--serif);
+  margin-bottom: 1rem;
+}
+.details .closing {
+  margin-block: 1rem;
+  color: var(--wine);
+  font: 400 clamp(2.15rem, 10vw, 4rem)/1.25 var(--script);
+}
+.preview-note, .fine-print, .rsvp-preview legend {
+  font: .8rem/1.55 system-ui, sans-serif;
+  color: #675c4e;
+}
+.text-link {
+  margin-block-start: 1rem;
+  padding: .75rem;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+  color: var(--wine);
+}
+.primary {
+  display: inline-block;
+  background: var(--wine);
+  color: var(--ivory);
+  margin-block-start: .6rem;
+  padding: .75rem 1.25rem;
+}
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font: 600 clamp(.7rem, 2vw, .9rem) var(--serif);
+  text-transform: uppercase;
+}
+.countdown strong {
+  display: block;
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: .75rem;
+  padding: .65rem 0;
+  border-bottom: 1px solid var(--champagne);
+  text-align: start;
+}
+.rsvp-preview fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  padding: 0;
+  margin: 1.2rem auto;
+  text-align: start;
+  font: .9rem/1.5 system-ui,sans-serif;
+}
+.rsvp-preview legend { padding-block-end: 1rem; }
+.rsvp-preview label { display: grid; gap: .35rem; min-width: 0; }
+.rsvp-preview input:is([type=text], [type=number]) {
+  width: 100%;
+  padding: .7rem;
+  border: 1px solid var(--champagne);
+  background: #fffaf0;
+}
+.rsvp-options { display: flex; flex-wrap: wrap; gap: .7rem; }
+.rsvp-options label { display: flex; align-items: center; }
+.rsvp-preview .primary { opacity: .72; }

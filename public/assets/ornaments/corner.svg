@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="#976727" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="leaf">
+      <path fill="#dfbf7d" d="M0 0C2 -7 10 -3 16 -6C11 -2 9 3 0 0Z"/>
+      <path stroke-width=".75" d="M0 0Q4 -2 11 -3M5 -2L7 -4"/>
+    </g>
+    <g id="bud">
+      <path fill="#c7943c" d="M0 0Q0 -4 6 -3Q5 1 0 0Z"/>
+    </g>
+    <g id="stem">
+      <path d="M4 4C27 32 66 4 95 10M73 11Q87 8 96 13M52 15Q62 13 69 6M42 17C55 16 57 28 67 29M27 16Q33 16 41 9M22 15C35 16 34 27 44 31"/>
+      <use href="#leaf" transform="translate(92 10) rotate(8) scale(1.5 1.25)"/>
+      <use href="#leaf" transform="translate(94 12) rotate(54) scale(.88)"/>
+      <use href="#leaf" transform="translate(73 11) rotate(-8) scale(1 .85)"/>
+      <use href="#leaf" transform="translate(66 12) rotate(57) scale(1.1 1.2)"/>
+      <use href="#leaf" transform="translate(34 14) rotate(-18) scale(.94)"/>
+      <use href="#leaf" transform="translate(58 25) rotate(16) scale(.94)"/>
+      <use href="#leaf" transform="translate(43 30) rotate(38) scale(.82)"/>
+      <use href="#bud" transform="translate(66 9) rotate(-28)"/>
+      <use href="#bud" transform="translate(59 13) rotate(-38) scale(1.2)"/>
+      <use href="#bud" transform="translate(64 28) rotate(53)"/>
+      <use href="#bud" transform="translate(52 20) rotate(23) scale(1.1)"/>
+      <use href="#bud" transform="translate(40 29) rotate(10)"/>
+      <use href="#bud" transform="translate(32 21) rotate(32)"/>
+      <use href="#bud" transform="translate(21 14) rotate(-58)"/>
+      <path stroke-width=".88" d="M13 12Q19 15 21 20M32 15Q44 17 48 11M89 10Q96 8 100 4"/>
+      <circle cx="49" cy="10" r="1.55" fill="#d6ad65"/>
+      <circle cx="101" cy="3" r="1.25" fill="#d6ad65"/>
+    </g>
+  </defs>
+  <use href="#stem"/>
+  <use href="#stem" transform="matrix(0 1 1 0 0 0)"/>
+  <path fill="#c49240" d="M21 21Q21 28 30 30Q29 23 21 21Z"/>
+  <path d="M21 21L27 27M4 4L12 12"/>
+</svg>

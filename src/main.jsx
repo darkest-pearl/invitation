@@ -1,5 +1,14 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
+import '@fontsource/pinyon-script/latin-400.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
 import './styles.css';
-createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
+import { wedding } from './wedding.config.js';
+import App from './App.jsx';
+
+document.documentElement.lang = wedding.locale;
+document.documentElement.dir = wedding.direction;
+
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode><App /></React.StrictMode>
+);

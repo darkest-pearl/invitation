@@ -1,0 +1,73 @@
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.gallery-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.gallery-viewer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  margin: auto;
+  border: none;
+  background: var(--ink);
+  color: var(--ivory);
+  text-align: center;
+  overscroll-behavior: contain;
+}
+
+.gallery-viewer::backdrop {
+  background: var(--ink);
+}
+
+.gallery-viewer figure {
+  flex: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  margin: 0;
+  min-height: 8rem;
+  touch-action: pan-y pinch-zoom;
+}
+
+.gallery-viewer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gallery-viewer figcaption {
+  padding-block-start: 1rem;
+}
+
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+}
+
+.gallery-close {
+  align-self: end;
+}
+
+.gallery-viewer button {
+  color: inherit;
+  min-height: 44px;
+  padding: 0.5rem;
+  text-decoration: underline var(--gold);
+  text-underline-offset: 0.3em;
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" fill="none" stroke="#936323" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="spray">
+      <path stroke-width="1.2" d="M85 38C57 10 39 32 13 14M61 24Q51 21 46 12M36 22Q31 21 28 14M48 22Q43 22 38 27"/>
+      <g fill="#e2c27b" stroke-width=".85">
+        <path d="M16 16C7 16 6 11 1 9C7 10 13 9 16 16Z"/>
+        <path d="M30 17C21 13 25 8 20 3C29 7 29 12 30 17Z"/>
+        <path d="M31 22C24 27 18 22 13 23Q21 17 31 22Z"/>
+        <path d="M49 16C43 13 42 8 39 4Q48 6 49 16Z"/>
+        <path d="M41 25C37 33 28 29 25 32Q30 24 41 25Z"/>
+        <path d="M63 25C56 20 61 13 55 9Q65 13 63 25Z"/>
+        <path d="M58 24C52 30 47 28 44 29Q48 24 58 24Z"/>
+      </g>
+      <path stroke-width=".66" d="M15 16L6 11M30 17L24 9M31 22Q26 21 19 23M49 16L43 8M41 25Q39 27 31 29M63 25Q60 22 60 15M58 24L50 27"/>
+    </g>
+  </defs>
+  <use href="#spray"/>
+  <use href="#spray" transform="translate(160 0) scale(-1 1)"/>
+</svg>
