@@ -1,0 +1,76 @@
+.rsvp-form {
+  width: 94%;
+  font-size: max(1rem, 3.75cqi);
+  line-height: 1.35;
+  accent-color: var(--wine);
+}
+
+.rsvp-form fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  gap: 1.5cqi;
+}
+
+.rsvp-form legend {
+  margin: 0 auto 1.5cqi;
+  color: var(--wine);
+}
+
+.rsvp-form label, .reply-choices {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: .45em;
+  text-align: start;
+}
+
+.rsvp-form label { min-height: 44px; }
+.reply-choices { justify-content: space-between; gap: 2cqi; }
+.reply-choices label { line-height: 1.2; cursor: pointer; }
+.rsvp-form fieldset:disabled label { cursor: default; }
+.rsvp-form input[type="radio"] { width: 1rem; height: 1rem; flex: none; }
+
+.rsvp-form input:not([type="radio"]) {
+  min-height: 40px;
+  min-width: 0;
+  width: 0;
+  flex: 1;
+  border-bottom: 1px solid var(--gold);
+  border-radius: 0;
+  background: none;
+  padding-inline: .3em;
+}
+
+.rsvp-form input[type="number"] {
+  flex: 0 0 3.5em;
+  width: 3.5em;
+  text-align: center;
+}
+
+.rsvp-form [role="alert"] { color: var(--wine); }
+
+.rsvp-form button {
+  justify-self: center;
+  min-height: 44px;
+  padding: .45em 1.2em;
+  border: 1px solid var(--gold);
+  background: var(--wine);
+  color: var(--ivory);
+  margin-top: 2cqi;
+}
+
+.rsvp-form button:disabled { color: #715e46; background: none; }
+.rsvp-form button:enabled:hover { background: #481624; }
+
+.rsvp-form .reply-note {
+  margin: 2.5cqi auto 0;
+  max-width: 86%;
+  font-size: .92em;
+}
+
+@media (max-height: 680px) {
+  .rsvp-form fieldset { gap: .5cqi; }
+  .rsvp-form legend { margin-block-end: .5cqi; }
+}

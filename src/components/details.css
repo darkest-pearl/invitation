@@ -219,32 +219,6 @@
   font: 400 6.5cqi/1 var(--script);
   color: #f5d290;
 }
-.rsvp-preview { width: 94%; font-size: max(.95rem, 3.8cqi); }
-.rsvp-preview fieldset {
-  display: grid;
-  gap: 4cqi;
-  margin: 4cqi auto;
-  min-width: 0;
-}
-.rsvp-preview legend { color: var(--wine); margin: 0 auto 3cqi; }
-.rsvp-preview label { display: flex; align-items: center; gap: .5em; }
-.rsvp-options { display: flex; justify-content: space-between; gap: 2cqi; }
-.rsvp-options label { line-height: 1.2; text-align: start; }
-.rsvp-preview input:not([type="radio"]) {
-  min-width: 0;
-  width: 0;
-  flex: 1;
-  background: none;
-  border-bottom: 1px solid var(--gold);
-}
-.rsvp-preview button {
-  width: fit-content;
-  margin-inline: auto;
-  padding: .5em 1.6em;
-  border: 1px solid var(--champagne);
-  color: #715e46;
-}
-.privacy-note { font: italic max(.82rem, 3cqi)/1.5 Georgia, serif; width: 79%; margin: auto; }
 #gallery .sheet {
   --trim: 6cqi;
   padding: 11cqi 9cqi 15cqi;
@@ -287,9 +261,30 @@
   .sheet { gap: 3cqi; }
   .engraving, #countdown .engraving, #dress .engraving { max-width: 48cqi; }
   #rsvp { padding-block-start: 2.25rem; }
-  .rsvp-preview fieldset { gap: 2cqi; margin-block: 2cqi; }
-  .rsvp-preview, .rsvp-preview legend { line-height: 1.3; }
-  .privacy-note { width: 87%; }
+
   #rsvp .sheet { padding-bottom: 10cqi; }
 }
 .sheet:lang(ar) :is(p, h2, span, button, a) { letter-spacing: normal; }
+
+.sheet:lang(ar) { font: 400 max(1.12rem, 5.4cqi)/1.45 var(--arabic); }
+.sheet:lang(ar) > p:not(.signature), .sheet:lang(ar) .ink-action, .sheet:lang(ar) .countdown span {
+  letter-spacing: normal;
+}
+.sheet:lang(ar) h2, #countdown:lang(ar) h2, #rsvp:lang(ar) h2 {
+  font: 400 10.6cqi/1.42 var(--arabic);
+  padding: 0;
+}
+#closing:lang(ar) h2 { font: 400 6cqi/1.35 var(--arabic); }
+#closing:lang(ar) .signature { font: 400 12cqi/1.45 var(--arabic); }
+#closing:lang(ar) .signature span { font: inherit; font-size: .7em; }
+.sheet:lang(ar) .ink-action, .sheet:lang(ar) .countdown span { font-size: max(1rem, 4.6cqi); }
+.sheet:lang(ar) .countdown { direction: rtl; }
+.sheet:lang(ar) .countdown > div + div { border-left: 0; border-right: 1px solid var(--gold); }
+#rsvp .sheet { gap: 2.4cqi; padding-block: 17cqi 9cqi; }
+#rsvp .hero-divider { height: 3cqi; }
+#rsvp .rsvp-form:lang(ar) { font-size: max(1.08rem, 4.55cqi); }
+#rsvp .rsvp-form label:has(input[type="text"]) { white-space: nowrap; }
+#rsvp input { font-size: max(16px, 4.5cqi); }
+@media (max-height: 680px) {
+  #rsvp .sheet { gap: 1.4cqi; }
+}

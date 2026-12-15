@@ -64,9 +64,65 @@ html:has(.scene-navigation) { scroll-padding-block-end: var(--nav-space); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  :root, main[data-play="false"] *, main[data-play="false"] *::before,
+  main[data-play="false"] *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+:root { --arabic: 'Amiri', 'Traditional Arabic', 'Times New Roman', serif; }
+.language-toggle, .motion-opt-in {
+  z-index: 6;
+  color: var(--wine);
+  min-height: 44px;
+  font: 600 1.05rem var(--serif);
+  padding-inline: .95rem;
+  border: 1px solid #a1804680;
+  background: #faf5ecf0;
+  border-radius: 2rem;
+  box-shadow: 0 2px 7px #482b1017;
+}
+.language-toggle {
+  position: fixed;
+  top: max(.75rem, env(safe-area-inset-top));
+  right: max(.85rem, env(safe-area-inset-right));
+}
+.language-toggle:lang(ar), .motion-opt-in:lang(ar) { font: 400 1.2rem var(--arabic); }
+.language-toggle:disabled { visibility: hidden; }
+.motion-opt-in { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-opt-in {
+    display: block;
+    position: absolute;
+    inset: auto 0 max(.8rem, env(safe-area-inset-bottom));
+    margin-inline: auto;
+    width: max-content;
+  }
+  .motion-opt-in:disabled { visibility: hidden; }
+}
+.attendance {
+  text-align: center;
+  text-transform: none;
+  font: 600 max(1rem, 4.3cqi)/1.25 var(--serif);
+  letter-spacing: normal;
+  color: var(--wine);
+}
+.attendance p + p { font: italic max(.81rem, 3.2cqi)/1.45 Georgia, serif; margin-top: .25em; }
+.attendance:lang(ar), .attendance:lang(ar) p + p { font: 400 max(1.16rem, 5.6cqi)/1.32 var(--arabic); }
+.attendance:lang(ar) p + p { margin-top: 0; font-size: .94em; }
+@media (max-width: 740px) {
+  main[data-phase="open"] .language-toggle {
+    top: auto;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    right: max(6px, calc(50vw - 168px));
+    padding-inline: .6rem;
+    font-size: .95rem;
+  }
+  main[data-phase="open"] .language-toggle:lang(ar) { font-size: 1.08rem; }
+  main .scene-navigation { margin-left: max(6px, calc(50vw - 168px)); margin-right: auto; }
+  main .scene-progress button { inline-size: clamp(21px, 6.8vw, 30px); }
+  main .scene-progress button:nth-last-child(n+6),
+  main .scene-progress button:nth-last-child(n+6) ~ button { inline-size: clamp(17px, 5.9vw, 26px); }
 }

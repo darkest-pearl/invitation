@@ -24,7 +24,7 @@ export default function Envelope({ initials, onRelease, copy, buttonRef, phase }
             ref={buttonRef}
             type="button"
             className="envelope"
-            onClick={onRelease}
+            onClick={() => onRelease()}
             aria-label={copy.action}
             aria-disabled={phase === 'opening'}
           >
@@ -32,6 +32,8 @@ export default function Envelope({ initials, onRelease, copy, buttonRef, phase }
           </button>
         </div>
         <span className="cover-hint">{copy.hint}</span>
+        <button type="button" className="motion-opt-in" disabled={phase === 'opening'}
+          onClick={() => onRelease(true)}>{copy.animate}</button>
       </div>
     </div>
   );

@@ -1,19 +1,35 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { wedding } from './wedding.config.js';
+import { wedding as initial, localize } from './wedding.config.js';
 import Envelope from './components/Envelope.jsx';
 import InvitationHero from './components/InvitationHero.jsx';
 import Details, { invitationScenes } from './components/Details.jsx';
 import SceneNavigation from './components/SceneNavigation.jsx';
 
-const scenes = invitationScenes(wedding);
-
 export default function App() {
+  const [wedding, setWedding] = useState(initial);
+  const scenes = invitationScenes(wedding);
   const [phase, setPhase] = useState('closed');
   const opened = phase === 'open';
   const heading = useRef(null);
   const button = useRef(null);
   const sheet = useRef(null);
   const returning = useRef(false);
+  const [optedIn, setOptedIn] = useState(false);
+  const activeScene = useRef(null);
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = wedding.locale;
+    document.documentElement.dir = wedding.direction;
+    document.title = wedding.title;
+    activeScene.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    activeScene.current = null;
+  }, [wedding]);
+
+  function switchLanguage() {
+    const current = document.querySelector('.scene-progress [aria-current]')?.getAttribute('aria-controls');
+    if (current) activeScene.current = document.getElementById(current);
+    setWedding(localize(wedding.locale === 'ar' ? 'en' : 'ar'));
+  }
 
   useLayoutEffect(() => {
     if (opened || returning.current) {
@@ -24,9 +40,10 @@ export default function App() {
     }
   }, [opened]);
 
-  function release() {
+  function release(play = false) {
     if (phase !== 'closed') return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    setOptedIn(play);
+    if ((!play && matchMedia('(prefers-reduced-motion: reduce)').matches) ||
         !window.CSS?.supports('clip-path', 'polygon(0 0, 100% 0, 50% 100%)')) {
       setPhase('open');
       return;
@@ -49,7 +66,7 @@ export default function App() {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const finish = () => setPhase('open');
     const duration = parseFloat(getComputedStyle(paper).animationDuration);
-    if (!duration || motion.matches) {
+    if (!duration || (motion.matches && !optedIn)) {
       finish();
       return;
     }
@@ -60,7 +77,7 @@ export default function App() {
       window.clearTimeout(fallback);
       motion.removeEventListener('change', finish);
     };
-  }, [phase]);
+  }, [phase, optedIn]);
 
   function close() {
     returning.current = true;
@@ -69,7 +86,7 @@ export default function App() {
   }
 
   return (
-    <main data-phase={phase}>
+    <main data-phase={phase} data-play={phase === 'opening' && optedIn}>
       {!opened && (
         <Envelope
           initials={wedding.couple.initials}
@@ -79,6 +96,11 @@ export default function App() {
           onRelease={release}
         />
       )}
+      <button type="button" className="language-toggle"
+        lang={wedding.locale === 'ar' ? 'en' : 'ar'}
+        disabled={phase === 'opening'} onClick={switchLanguage}>
+        {wedding.switchTo}
+      </button>
       <InvitationHero
         wedding={wedding}
         headingRef={heading}

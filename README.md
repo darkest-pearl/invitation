@@ -1,8 +1,8 @@
 # Wedding invitation
 
-The invitation opens with a black lace envelope and continues through eight illustrated stationery scenes. Guests can scroll, swipe horizontally, use arrow keys or select a section on the progress line. The current review uses placeholders. RSVP is disabled and there is no backend.
+Arabic opens by default. Switch to English from the cover or the invitation. The real card rises from the lace envelope, then guests can swipe, scroll, use arrow keys or jump between five scenes. The public build uses generic copy and disables replies.
 
-[Open the owner preview](https://invitation-stationery-preview.vercel.app/) · [All screenshots and QA results](docs/REVIEW.md) · [Personalization checklist](docs/PERSONALIZATION.md)
+[Open the public sample](https://invitation-stationery-preview.vercel.app/) · [All screenshots and QA results](docs/REVIEW.md) · [Personalization checklist](docs/PERSONALIZATION.md)
 
 ## Local setup
 
@@ -27,8 +27,8 @@ On Linux CI, install Playwright with `--with-deps`. Browser tests start the prod
 
 ## Project structure
 
-- Edit public wedding content only in [src/wedding.config.js](src/wedding.config.js). Supply two initials separately. A null blessing hides both lines. Use an explicit UTC offset in any future event start and verify the event timezone. The English preview includes the starter Arabic blessing for review. Language and direction are explicit.
-- [App](src/App.jsx) switches between the cover and the invitation and restores focus on replay. [Envelope](src/components/Envelope.jsx) owns the opening animation, blocks double activation and bypasses movement when reduced motion is requested. CSS handles the seal, hinge and insert. A timeout guards against missing animation events.
+- [The central configuration](src/wedding.config.js) supplies both languages, names, times, venue and RSVP settings. The public defaults contain no event data. Keep personalized overrides outside this repository.
+- [App](src/App.jsx) owns the opening and restores focus on replay. Under reduced motion the seal opens immediately and a separate control plays the animation once.
 - [InvitationHero](src/components/InvitationHero.jsx) renders real text. [Details](src/components/Details.jsx) keeps the other sections accessible by scrolling. Gallery items use local `src` and `alt` with optional `thumbnail` and `caption`. Keep the public gallery empty until approved assets are available.
 - [Global CSS](src/styles.css) defines the palette, typography, paper and responsive backdrop. Component styles live beside each component. See [asset provenance](public/assets/README.md).
 
@@ -36,6 +36,6 @@ On Linux CI, install Playwright with `--with-deps`. Browser tests start the prod
 
 The repository is public. Keep guest data, private photos, credentials and unapproved event details out of Git and client bundles. The robots meta tag requests no indexing and provides no access control.
 
-The RSVP fieldset is unconditionally disabled. Client validation is only a preview. The future invitation-scoped server endpoint, private admin, database policies and required security tests are described in [the implementation brief](docs/CODEX_IMPLEMENTATION.md). Obtain approval before enabling submissions or deploying.
+The RSVP form only opens a WhatsApp draft with an enabled, valid recipient. The guest sends it from WhatsApp. No database, administration tools or server-side submission are used. Never put a real recipient into a public preview.
 
 Before distribution, personalize the invitation with approved content, verify gestures and screen-reader behavior on real devices and obtain final owner approval.

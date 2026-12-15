@@ -213,3 +213,13 @@ main[data-phase="closed"] .hero-scene { visibility: hidden; }
 @keyframes cover-retire {
   to { opacity: 0; }
 }
+.cover:lang(ar) h1 {
+  font: 400 calc(var(--letter-width) * .152)/1.4 var(--arabic);
+  transform: none;
+}
+.cover:lang(ar) .cover-heading p, .cover:lang(ar) .cover-hint {
+  font: 400 clamp(1.15rem, calc(var(--letter-width) * .055), 1.7rem)/1.42 var(--arabic);
+  padding: 0;
+  letter-spacing: normal;
+}
+.cover:lang(ar) .cover-hint::before { margin-bottom: .4em; }

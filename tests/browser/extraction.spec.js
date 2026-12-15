@@ -11,12 +11,8 @@ test.use({
 test('the same invitation rises out of the pocket, settles and replays in RTL', async ({ page }) => {
   await page.goto('/');
   const sheet = page.locator('.hero-sheet');
-  const original = await sheet.evaluateHandle(async element => {
-    document.documentElement.lang = 'ar';
-    document.documentElement.dir = 'rtl';
-    await document.fonts.ready;
-    return element;
-  });
+  await page.evaluate(() => document.fonts.ready);
+  const original = await sheet.evaluateHandle(element => element);
   const nav = page.locator('.scene-navigation');
   const title = page.locator('#hero-title');
   const closedPocket = await page.locator('.envelope-pocket').boundingBox();

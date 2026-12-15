@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { wedding } from '../../src/wedding.config.js';
 
-const scenes = ['invitation', 'countdown', 'location', 'program', 'dress', 'rsvp', 'gallery', 'closing'];
+const scenes = ['invitation', 'countdown', 'location', 'rsvp', 'closing'];
 test.use({ reducedMotion: 'reduce', hasTouch: true, isMobile: true, viewport: { width: 320, height: 568 } });
 
 async function expectScene(page, id) {
@@ -46,7 +46,7 @@ test('navigation reaches every sheet, tracks progress and stops at each end', as
   }
   await expect(next).toBeDisabled();
   await previous.tap();
-  await expectScene(page, 'gallery');
+  await expectScene(page, 'rsvp');
   await progress.nth(2).tap();
   await expectScene(page, 'location');
   await progress.last().tap();
@@ -67,7 +67,10 @@ async function swipe(section, dx, dy = 0) {
 
 test('arrows and horizontal swipes follow reading direction and leave vertical gestures alone', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: wedding.cover.action }).tap();
+  await page.locator('.language-toggle').tap();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await page.locator('.seal').tap();
+  await expect(page.locator('#hero-title')).toBeFocused();
   await expectScene(page, 'invitation');
   await page.evaluate(async () => { await document.fonts.ready; });
   await page.keyboard.press('ArrowRight');
@@ -93,7 +96,9 @@ test('arrows and horizontal swipes follow reading direction and leave vertical g
   await swipe(page.locator('#location'), 120);
   await expectScene(page, 'countdown');
 
-  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  await page.locator('.language-toggle').tap();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.locator('.scene-progress [aria-controls="countdown"]').tap();
   await page.keyboard.press('ArrowLeft');
   await expectScene(page, 'location');
   await page.keyboard.press('ArrowRight');

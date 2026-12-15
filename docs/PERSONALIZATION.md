@@ -1,18 +1,18 @@
-# Personalization checklist
+# Private owner review
 
-Use [src/wedding.config.js](../src/wedding.config.js) as the single content source. The repository and current preview are public. Keep unapproved material in a private local working copy. Never commit private photographs, guest records or secrets. All values in the client bundle are readable by visitors.
+The public sample is Arabic-first with an English switch. It has no event data, public contact or active RSVP. The five chapters are the invitation, countdown, venue, RSVP and closing. Optional program and gallery content remain empty. Dress code is removed.
 
-| Setting | Owner input and behavior |
-| --- | --- |
-| `couple` | Exact display names, spelling, order and two separate initials for the seal and crest. Check long names at 320px. |
-| `cover`, `hero`, `details`, `navigation` | Confirm all wording. Keep the visible hint in the button's accessible name. |
-| `blessing` | Approve the Arabic and English separately. Either line can be omitted. Set the whole value to `null` to hide it. |
-| `locale`, `direction` | Confirm language and text direction. These set document semantics and date formatting. They do not translate copy. |
-| `eventStart`, `timezone` | Use ISO 8601 with an explicit UTC offset and an IANA zone. Confirm both against the local ceremony time. Missing, impossible or mismatched values leave the date pending. The invitation and countdown use the same instant. |
-| `venue` | Set name, address and an HTTPS Google Maps link. Open it on a phone and verify the entrance and pin before setting `mapsApproved` to true. Prefer a Maps directions link with `api=1` and `destination`. A short link requires a manual destination check. |
-| `program` | Ordered entries with `time`, `title` and optional `description`. Confirm the local time labels. |
-| `dressCode`, `dressPalette` | Set the wording or use `null` to omit the scene. Optional swatches use a descriptive `name` and a six-digit `hex` color including the leading #. |
-| `gallery` | Leave empty unless cleared for sharing. Each item needs a local `src` and meaningful `alt`. Add optional `caption` and `thumbnail`. For responsive loading supply `variants` and `thumbnailVariants`, each an array of local `src` and intrinsic pixel `width` pairs for AVIF or WebP versions. Strip metadata before use. |
-| `rsvp` | The fieldset remains disabled even if the config flag changes. Resolve whether to omit it before distribution or approve a separate secure implementation. |
+## Packaging
 
-After personalization, review the full experience locally and update preview-specific test assertions and screenshots for the approved content. Check the phone layout, swipe and scroll, enlarged text, screen readers, replay, and lightbox. Verify no private material entered the diff. The generic preview is independent of Git. Obtain final approval before distributing the personalized invitation.
+1. Build the generic site using `npm run build`. Keep `dist` generic. Work from a separate copy outside the checkout for the owner review.
+2. In the private copy only, provide a JSON data block in the document head with `type="application/json"` and `id="owner-settings"`. Escape every less-than sign in the serialized data as `\u003c`. Include a separate `invitation-build` meta tag to identify the source revision and content variant.
+3. [wedding.config.js](../src/wedding.config.js) reads this block once. Use `ar` and `en` records, each with `couple.bride`, `couple.groom`, `venue.name`, `venue.address` and optional `hero` overrides. Set top-level `initials` in monogram order, `locale`, `timezone`, `eventStart`, `eventEnd`, `mapsUrl`, `mapsApproved` and `rsvp`. Both times require an explicit offset consistent with the IANA event zone.
+4. WhatsApp needs `rsvp.enabled` and `rsvp.phone` with international digits. A null `maxGuests` means no invitation-specific limit. Accepts use a positive whole count of adult women, including the respondent. Declines use zero. No submission happens on this site. The guest must press Send in WhatsApp.
+5. Deploy the private copy only to an authenticated Preview. Check unauthenticated requests are blocked and the public alias remains generic. Anyone who can load the private HTML can read the event settings and phone. Do not publish the owner copy or its screenshots to Git. A guest release requires separate owner approval.
+
+## Phone checks
+
+- On iPhone Safari and Android Chrome, open the protected URL while signed into the authorized account. Check both languages and the placement of the invitation after the flap opens. Check a fresh tab as well as a reload.
+- With reduced motion enabled the seal opens immediately. The separate play button should show the sequence once. Replay from the closing card, then check normal motion with the system preference off.
+- Check the venue pin and entrance. Test the proposed WhatsApp recipient and message without pressing Send. Verify the name, decision and adult women count. Check both an acceptance and a decline.
+- Verify zoom, vertical scrolling, horizontal gestures in both languages and VoiceOver or TalkBack navigation.

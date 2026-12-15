@@ -15,7 +15,7 @@ function sourceSet(variants, extension) {
     .join(', ');
 }
 
-function GalleryImage({ photo, thumbnail = false }) {
+function GalleryImage({ photo, missing, thumbnail = false }) {
   const [fallback, setFallback] = useState(false);
   const [status, setStatus] = useState('loading');
   const src = thumbnail && localImage(photo.thumbnail) ? photo.thumbnail : photo.src;
@@ -30,7 +30,7 @@ function GalleryImage({ photo, thumbnail = false }) {
   }
 
   if (status === 'failed') {
-    return <span className="gallery-error">Image unavailable</span>;
+    return <span className="gallery-error">{missing}</span>;
   }
 
   return (
@@ -52,7 +52,7 @@ function GalleryImage({ photo, thumbnail = false }) {
   );
 }
 
-export default function Gallery({ photos = [], emptyMessage }) {
+export default function Gallery({ photos = [], labels, emptyMessage }) {
   const images = photos.filter(photo =>
     localImage(photo?.src) && typeof photo.alt === 'string' && photo.alt.trim()
   );
@@ -108,28 +108,28 @@ export default function Gallery({ photos = [], emptyMessage }) {
           <button
             type="button"
             key={photo.src}
-            aria-label={`Open photo ${i + 1}: ${photo.alt}`}
+            aria-label={`${labels.photo} ${i + 1}: ${photo.alt}`}
             aria-haspopup="dialog"
             onClick={event => {
               opener.current = event.currentTarget;
               setIndex(i);
             }}
           >
-            <GalleryImage photo={photo} thumbnail />
+            <GalleryImage missing={labels.missing} photo={photo} thumbnail />
           </button>
         ))}
       </div>
       <dialog
         ref={dialog}
         className="gallery-viewer"
-        aria-label="Photo gallery"
+        aria-label={labels.album}
         onClose={close}
         onKeyDown={onKeyDown}
         onTouchStart={event => event.stopPropagation()}
         onTouchEnd={event => event.stopPropagation()}
       >
         <button type="button" className="gallery-close" onClick={() => dialog.current.close()}>
-          Close gallery
+          {labels.close}
         </button>
         {current && (
           <figure
@@ -141,15 +141,15 @@ export default function Gallery({ photos = [], emptyMessage }) {
             onTouchCancel={() => { start.current = null; }}
             onTouchEnd={endSwipe}
           >
-            <GalleryImage key={current.src} photo={current} />
+            <GalleryImage missing={labels.missing} key={current.src} photo={current} />
             {current.caption && <figcaption>{current.caption}</figcaption>}
           </figure>
         )}
         {images.length > 1 && (
           <div className="gallery-controls">
-            <button type="button" onClick={() => move(-1)}>Previous</button>
+            <button type="button" onClick={() => move(-1)}>{labels.previous}</button>
             <span dir="ltr">{index + 1} / {images.length}</span>
-            <button type="button" onClick={() => move(1)}>Next</button>
+            <button type="button" onClick={() => move(1)}>{labels.next}</button>
           </div>
         )}
       </dialog>

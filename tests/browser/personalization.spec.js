@@ -37,10 +37,11 @@ test.beforeAll(async ({ browserName }) => {
 test.afterAll(async () => { await server?.close(); });
 
 async function configure(page, overrides) {
-  await page.route('**/src/wedding.config.js*', route => route.fulfill({
-    contentType: 'application/javascript',
-    body: 'export const wedding = ' + JSON.stringify({ ...wedding, ...overrides }),
-  }));
+  await page.route('**/src/wedding.config.js*', async route => {
+    const response = await route.fetch();
+    const body = await response.text() + '\nObject.assign(wedding, ' + JSON.stringify(overrides) + ');';
+    await route.fulfill({ response, body });
+  });
 }
 
 test('approved settings populate the invitation, timeline, palette and directions', async ({ page }) => {
@@ -61,10 +62,11 @@ test('approved settings populate the invitation, timeline, palette and direction
   await expect(page.locator('#invitation time')).toBeVisible();
   await expect(page.locator('.hero-blessing')).toHaveCount(0);
   await expect(page.locator('#countdown [role="timer"] strong')).toHaveCount(4);
-  await expect(page.locator('#countdown strong').last()).toHaveText(/^\d\d$/);
+  await expect(page.locator('#countdown strong').last()).toHaveText(/^[0-9٠-٩]{2}$/);
   await expect(page.locator('#location a')).toHaveAttribute('href', mapsUrl);
   await expect(page.locator('#program li')).toContainText('Test note');
   await expect(page.locator('#dress li')).toHaveText('Test swatch');
+  await expect(page.locator('.scene-progress button')).toHaveCount(7);
   await expect(page.locator('#rsvp button')).toBeDisabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
@@ -75,8 +77,48 @@ test('past event celebrates and optional dress code disappears from navigation',
   await page.locator('.seal').tap();
   await expect(page.locator('#countdown')).toContainText(wedding.details.started);
   await expect(page.locator('#dress, nav [aria-controls="dress"]')).toHaveCount(0);
-  await expect(page.locator('.scene-progress button')).toHaveCount(7);
+  await expect(page.locator('.scene-progress button')).toHaveCount(5);
 });
+
+for (const [locale, reply, count] of [['ar', 'accept', '2'], ['en', 'decline', '0']]) {
+  test(`WhatsApp ${locale} ${reply} creates one private draft without submitting`, async ({ page, context }) => {
+    const phone = '12025550123';
+    const intercepted = [];
+    // Cover the popup's very first navigation. No test data leaves localhost.
+    await context.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => {
+      intercepted.push(new URL(route.request().url()));
+      return route.fulfill({ status: 200, contentType: 'text/plain', body: 'Intercepted' });
+    });
+    await configure(page, { rsvp: { ...wedding.rsvp, enabled: true, phone, maxGuests: 2 } });
+    await page.goto(server.resolvedUrls.local[0]);
+    if (locale === 'en') await page.locator('.language-toggle').tap();
+    await page.locator('.seal').tap();
+    await page.locator('.scene-progress [aria-controls="rsvp"]').tap();
+
+    const form = page.locator('#rsvp form');
+    const submit = form.getByRole('button');
+    await submit.tap();
+    await expect(form.getByRole('alert')).toBeVisible();
+    expect(intercepted).toHaveLength(0);
+    const guest = 'Test & اختبار';
+    await form.getByRole('textbox').fill(guest);
+    const choice = form.locator('input[value="' + reply + '"]');
+    await choice.check();
+    const guests = form.getByRole('spinbutton');
+    if (reply === 'accept') await guests.fill(count);
+    else await expect(guests).toBeDisabled();
+    const label = (await guests.locator('..').textContent()).trim();
+    const response = (await choice.locator('..').textContent()).trim();
+    await submit.tap();
+    await expect.poll(() => intercepted.length).toBe(1);
+    const [draft] = intercepted;
+    expect(draft.origin + draft.pathname).toBe('https://wa.me/' + phone);
+    const text = draft.searchParams.get('text');
+    expect(text).toContain(response);
+    expect(text).toContain(guest);
+    expect(text).toContain(label + ': ' + count);
+  });
+}
 
 async function swipe(figure, dx, dy) {
   const start = { identifier: 0, clientX: 160, clientY: 280 };
@@ -97,7 +139,9 @@ test('local gallery loads on demand, falls back, navigates and returns focus', a
     body: 'invalid image',
   }));
   await page.goto(server.resolvedUrls.local[0]);
-  await page.getByRole('button', { name: wedding.cover.action }).tap();
+  await page.locator('.language-toggle').tap();
+  await page.locator('.seal').tap();
+  await expect(page.locator('.scene-progress button')).toHaveCount(6);
   const thumbs = page.getByRole('button', { name: /^Open photo/ });
   await expect(thumbs).toHaveCount(5);
   await expect(thumbs.first().locator('img')).toHaveAttribute('loading', 'lazy');

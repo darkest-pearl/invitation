@@ -2,18 +2,19 @@ import { useEffect, useRef } from 'react';
 import { safeDirections } from '../lib/wedding.js';
 import Countdown from './Countdown.jsx';
 import Rsvp from './Rsvp.jsx';
+import Attendance from './Attendance.jsx';
 import Gallery from './Gallery.jsx';
 import './details.css';
 
-export function invitationScenes({ details, navigation, dressCode }) {
+export function invitationScenes({ details, navigation, dressCode, program, gallery }) {
   return [
     { id: 'invitation', title: navigation.invitation },
     { id: 'countdown', title: details.countdown, art: 'watch' },
     { id: 'location', title: details.venue, art: 'compass' },
-    { id: 'program', title: details.program, art: 'bouquet' },
+    ...(program.length ? [{ id: 'program', title: details.program, art: 'bouquet' }] : []),
     ...(dressCode === null ? [] : [{ id: 'dress', title: details.dress, art: 'silk' }]),
     { id: 'rsvp', title: details.rsvp },
-    { id: 'gallery', title: details.gallery, art: 'album' },
+    ...(gallery.length ? [{ id: 'gallery', title: details.gallery, art: 'album' }] : []),
     { id: 'closing', title: details.signOff, art: 'rings' },
   ];
 }
@@ -114,11 +115,11 @@ export default function Details({ wedding, scenes, onClose }) {
     location: <Venue wedding={wedding} />,
     program: <Program items={program} pending={details.programPending} />,
     dress: <DressCode wedding={wedding} />,
-    rsvp: <Rsvp config={rsvp} />,
-    gallery: <Gallery photos={gallery} emptyMessage={details.galleryPending} />,
+    rsvp: <><Attendance notices={wedding.notices} /><Rsvp config={rsvp} /></>,
+    gallery: <Gallery photos={gallery} labels={{ ...wedding.navigation, ...details }} emptyMessage={details.missing} />,
     closing: (
       <>
-        <p className="signature"><bdi>{couple.groom}</bdi> <span>&amp;</span> <bdi>{couple.bride}</bdi></p>
+        <p className="signature couple-names"><bdi>{couple.bride}</bdi> <span>{couple.and}</span> <bdi>{couple.groom}</bdi></p>
         <div className="hero-divider" aria-hidden="true" />
         <p>{details.closing}</p>
         <button className="ink-action" type="button" onClick={onClose}>{details.replay}</button>
