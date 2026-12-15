@@ -1,8 +1,8 @@
 # Wedding invitation
 
-This first milestone covers the black lace envelope and the invitation card. Both use placeholder content. The remaining sections are a scrollable preview. RSVP is disabled and there is no backend.
+The invitation opens with a black lace envelope and continues through eight illustrated stationery scenes. Guests can scroll, swipe horizontally, use arrow keys or select a section on the progress line. The current review uses placeholders. RSVP is disabled and there is no backend.
 
-[Mobile cover](docs/screenshots/cover-390.jpg) · [Opening](docs/screenshots/opening-390.jpg) · [Invitation](docs/screenshots/hero-390.jpg) · [Desktop](docs/screenshots/cover-1440.jpg)
+[Open the owner preview](https://invitation-stationery-preview.vercel.app/) · [All screenshots and QA results](docs/REVIEW.md) · [Personalization checklist](docs/PERSONALIZATION.md)
 
 ## Local setup
 
@@ -38,4 +38,4 @@ The repository is public. Keep guest data, private photos, credentials and unapp
 
 The RSVP fieldset is unconditionally disabled. Client validation is only a preview. The future invitation-scoped server endpoint, private admin, database policies and required security tests are described in [the implementation brief](docs/CODEX_IMPLEMENTATION.md). Obtain approval before enabling submissions or deploying.
 
-Next, refine the remaining scenes, add visible progress and previous/next controls while preserving native scrolling, and verify gestures and screen-reader behavior on real devices.
+Before distribution, personalize the invitation with approved content, verify gestures and screen-reader behavior on real devices and obtain final owner approval.

@@ -1,5 +1,7 @@
 # Asset provenance
 
+- `engravings/` contains six original decorative illustrations generated for this invitation. See the documented prompts in the artwork notes. No actual venue, person or guest is depicted.
+
 - `ornaments/` contains original botanical SVGs drawn for this project. The top-left corner is mirrored on the other three corners. The wreath leaves room for configurable initials.
 - `stationery/fibres.svg` is an original tiled paper texture using SVG turbulence.
 - The WebP files are original decorative still lifes created with the built-in image generator for this preview. They depict stationery, fabric and flowers only. The envelope is cropped to the paper edges, encoded at two widths and split into animated layers in CSS. The transparent wax seal has no hardcoded initials. Backgrounds are composed separately for landscape, portrait and tablet screens. See [art prompts](../../docs/ARTWORK.md).
