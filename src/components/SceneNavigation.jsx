@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './navigation.css';
 
 const controls = 'button, a, input, select, textarea, summary, [contenteditable], [role="slider"]';
@@ -8,17 +8,88 @@ function ignored(event) {
     event.target.closest?.(controls);
 }
 
-function visit(scene, focus = true) {
-  const section = scene && document.getElementById(scene.id);
-  if (!section) return;
-  if (focus) section.querySelector('h1, h2')?.focus({ preventScroll: true });
-  section.scrollIntoView({
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    block: 'start',
-  });
+// Only the two participating sheets move. Each keeps its own vertical scroll
+// container so leaving a long RSVP form never snaps the page to the top.
+export function useSlides(opened, optIn, direction) {
+  const deck = useRef(null);
+  const [active, setActive] = useState(0);
+  const [trip, setTrip] = useState(null);
+  const busy = useRef(false);
+  const focus = useRef(false);
+
+  function visit(index) {
+    const destination = deck.current.children[index];
+    if (!opened || busy.current || !destination) return;
+    if (index === active) {
+      destination.querySelector('h1, h2')?.focus({ preventScroll: true });
+      return;
+    }
+    busy.current = true;
+    destination.scrollTop = 0;
+    const sign = Math.sign(index - active) * (direction === 'rtl' ? -1 : 1);
+    if (!optIn && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      focus.current = true;
+      setActive(index);
+    } else {
+      setTrip({ index, sign });
+    }
+  }
+
+  function reset() {
+    setActive(0);
+    setTrip(null);
+    busy.current = focus.current = false;
+  }
+
+  useLayoutEffect(() => {
+    if (!opened) return;
+    if (!trip) {
+      busy.current = false;
+      if (focus.current) {
+        focus.current = false;
+        deck.current.children[active].querySelector('h1, h2')?.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const from = deck.current.children[active];
+    const to = deck.current.children[trip.index];
+    const duration = 1200;
+    const raf = typeof window.requestAnimationFrame === 'function' && typeof window.cancelAnimationFrame === 'function';
+    let frame;
+    let last = performance.now();
+    let elapsed = 0;
+    from.dataset.sliding = to.dataset.sliding = 'true';
+    function draw(now) {
+      elapsed += Math.max(0, Math.min(100, now - last));
+      last = now;
+      const t = Math.min(1, elapsed / duration);
+      const p = t * t * (3 - 2 * t);
+      from.style.transform = 'translateX(' + (-trip.sign * p * 100) + '%)';
+      to.style.transform = 'translateX(' + (trip.sign * (1 - p) * 100) + '%)';
+      if (t < 1) {
+        frame = raf ? requestAnimationFrame(draw) : setTimeout(() => draw(performance.now()), 16);
+      } else {
+        focus.current = true;
+        setActive(trip.index);
+        setTrip(null);
+      }
+    }
+    draw(last);
+    return () => {
+      if (raf) cancelAnimationFrame(frame);
+      else clearTimeout(frame);
+      for (const section of [from, to]) {
+        section.style.removeProperty('transform');
+        delete section.dataset.sliding;
+      }
+    };
+  }, [trip, active, opened]);
+
+  return { active, moving: Boolean(trip), deck, visit, reset };
 }
 
-function Arrow({ label, scene, previous }) {
+function Arrow({ label, scene, previous, onClick }) {
   return (
     <button
       className={previous ? 'scene-back' : 'scene-forward'}
@@ -26,7 +97,7 @@ function Arrow({ label, scene, previous }) {
       aria-label={label}
       disabled={!scene}
       aria-controls={scene?.id}
-      onClick={() => visit(scene)}
+      onClick={onClick}
     >
       <svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16" fill="none">
         <path d="M1 8H22M15 2Q18 6 23 8Q18 10 15 14" stroke="currentColor" strokeWidth="1.35" />
@@ -35,32 +106,19 @@ function Arrow({ label, scene, previous }) {
   );
 }
 
-export default function SceneNavigation({ scenes, labels }) {
-  const [active, setActive] = useState(0);
-
+export default function SceneNavigation({ scenes, labels, active, visit }) {
   useEffect(() => {
-    const sections = scenes.map(({ id }) => document.getElementById(id));
-    let index = 0;
     let origin = null;
-
-    // Track the section crossing the viewport centre, even for extra-tall sheets.
-    function sync() {
-      const middle = window.innerHeight / 2;
-      const found = sections.findLastIndex(section => section?.getBoundingClientRect().top <= middle);
-      index = Math.max(0, found);
-      setActive(index);
-    }
-
-    function step(direction, focus) {
+    function step(direction) {
       const rtl = document.documentElement.dir === 'rtl';
-      visit(scenes[index + (rtl ? -direction : direction)], focus);
+      visit(active + (rtl ? -direction : direction));
     }
 
     function keyDown(event) {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || ignored(event)) return;
       event.preventDefault();
-      step(event.key === 'ArrowRight' ? 1 : -1, true);
+      step(event.key === 'ArrowRight' ? 1 : -1);
     }
 
     function start(event) {
@@ -79,30 +137,25 @@ export default function SceneNavigation({ scenes, labels }) {
       const dx = clientX - from.clientX;
       const dy = clientY - from.clientY;
       if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        step(dx < 0 ? 1 : -1, false);
+        step(dx < 0 ? 1 : -1);
       }
     }
 
-    sync();
-    window.addEventListener('resize', sync);
-    window.addEventListener('scroll', sync, { passive: true });
     document.addEventListener('keydown', keyDown);
     document.addEventListener('touchstart', start, { passive: true });
     document.addEventListener('touchcancel', cancel, { passive: true });
     document.addEventListener('touchend', end, { passive: true });
     return () => {
-      window.removeEventListener('resize', sync);
-      window.removeEventListener('scroll', sync);
       document.removeEventListener('keydown', keyDown);
       document.removeEventListener('touchstart', start);
       document.removeEventListener('touchcancel', cancel);
       document.removeEventListener('touchend', end);
     };
-  }, [scenes]);
+  }, [active, visit]);
 
   return (
     <nav className="scene-navigation" aria-label={labels.navigation}>
-      <Arrow previous label={labels.previous} scene={scenes[active - 1]} />
+      <Arrow previous label={labels.previous} scene={scenes[active - 1]} onClick={() => visit(active - 1)} />
       <div className="scene-progress">
         {scenes.map((scene, index) => (
           <button
@@ -112,11 +165,11 @@ export default function SceneNavigation({ scenes, labels }) {
             aria-controls={scene.id}
             aria-label={scene.title}
             title={scene.title}
-            onClick={() => visit(scene)}
+            onClick={() => visit(index)}
           />
         ))}
       </div>
-      <Arrow label={labels.next} scene={scenes[active + 1]} />
+      <Arrow label={labels.next} scene={scenes[active + 1]} onClick={() => visit(active + 1)} />
     </nav>
   );
 }

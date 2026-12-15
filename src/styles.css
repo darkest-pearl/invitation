@@ -15,9 +15,6 @@
   background: var(--ivory);
   font-family: Georgia, 'Times New Roman', serif;
   font-synthesis: none;
-  scroll-behavior: smooth;
-  /* Keep the paper centred when the remaining chapters add a scrollbar. */
-  scrollbar-gutter: stable;
 }
 
 /* A separate fixed layer keeps iOS from scaling a background to the document. */
@@ -52,7 +49,6 @@ button:disabled { cursor: not-allowed; }
   outline: 3px solid var(--wine);
   outline-offset: 5px;
 }
-html:has(.scene-navigation) { scroll-padding-block-end: var(--nav-space); }
 :is(h1, h2):focus { outline: none; }
 
 .stationery {
@@ -127,4 +123,16 @@ html:has(.scene-navigation) { scroll-padding-block-end: var(--nav-space); }
   main .scene-progress button { inline-size: clamp(21px, 6.8vw, 30px); }
   main .scene-progress button:nth-last-child(n+6),
   main .scene-progress button:nth-last-child(n+6) ~ button { inline-size: clamp(17px, 5.9vw, 26px); }
+  main:has(.sound-toggle) .scene-navigation {
+    margin-left: max(56px, calc(50vw - 136px), calc(env(safe-area-inset-left) + 50px));
+  }
+  main[data-phase="open"]:has(.sound-toggle) .language-toggle {
+    right: max(6px, calc(50vw - 190px), env(safe-area-inset-right));
+  }
+  main:has(.sound-toggle) .scene-progress button {
+    inline-size: clamp(16px, calc(20vw - 46px), 30px);
+  }
+  main:has(.sound-toggle) .scene-progress:has(:nth-child(6)) button {
+    inline-size: clamp(12px, calc(14vw - 32px), 21px);
+  }
 }

@@ -1,0 +1,33 @@
+.sound-toggle {
+  position: fixed;
+  z-index: 6;
+  top: max(.75rem, env(safe-area-inset-top));
+  left: max(.85rem, env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--wine);
+  background: #faf5ecf0;
+  border: 1px solid #a1804680;
+  border-radius: 50%;
+  box-shadow: 0 2px 7px #482b1017;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  .sound-toggle:hover { background: var(--ivory); border-color: var(--gold); }
+}
+
+@media (max-width: 740px) {
+  main[data-phase="open"] .sound-toggle {
+    top: auto;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: max(6px, calc(50vw - 190px), env(safe-area-inset-left));
+  }
+}
+
+/* Keep the optional diagnostic readout clear of both corner controls. */
+main:has(.sound-toggle) .opening-diagnostics {
+  top: calc(max(.75rem, env(safe-area-inset-top)) + 50px);
+}

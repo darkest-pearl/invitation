@@ -3,7 +3,8 @@ import { wedding as initial, localize } from './wedding.config.js';
 import Envelope from './components/Envelope.jsx';
 import InvitationHero from './components/InvitationHero.jsx';
 import Details, { invitationScenes } from './components/Details.jsx';
-import SceneNavigation from './components/SceneNavigation.jsx';
+import { Soundtrack } from './components/Soundtrack.jsx';
+import SceneNavigation, { useSlides } from './components/SceneNavigation.jsx';
 import { capabilities, duration, playOpening } from './lib/opening.js';
 
 const diagnose = new URLSearchParams(location.search).get('diagnostics') === '1';
@@ -35,19 +36,17 @@ export default function App() {
   const [reason, setReason] = useState('');
   const [elapsed, setElapsed] = useState(null);
   const start = useRef(0);
-  const activeScene = useRef(null);
+  const sound = useRef(null);
+  const [motionOptIn, setMotionOptIn] = useState(false);
+  const slides = useSlides(opened, motionOptIn, wedding.direction);
 
   useLayoutEffect(() => {
     document.documentElement.lang = wedding.locale;
     document.documentElement.dir = wedding.direction;
     document.title = wedding.title;
-    activeScene.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    activeScene.current = null;
   }, [wedding]);
 
   function switchLanguage() {
-    const current = document.querySelector('.scene-progress [aria-current]')?.getAttribute('aria-controls');
-    if (current) activeScene.current = document.getElementById(current);
     setWedding(localize(wedding.locale === 'ar' ? 'en' : 'ar'));
   }
 
@@ -60,8 +59,10 @@ export default function App() {
     }
   }, [opened]);
 
-  function release() {
+  function release(explicit = false) {
     if (phase !== 'closed') return;
+    sound.current?.start();
+    setMotionOptIn(explicit);
     start.current = performance.now();
     setMode(capabilities());
     setStep('seal');
@@ -69,6 +70,8 @@ export default function App() {
   }
 
   function instant() {
+    sound.current?.start();
+    setMotionOptIn(false);
     setMode(capabilities());
     setReason('instant opening selected');
     setStep('open');
@@ -87,6 +90,7 @@ export default function App() {
   }, [phase, mode]);
 
   function close() {
+    slides.reset();
     setMode(capabilities());
     setReason('');
     setElapsed(null);
@@ -114,18 +118,18 @@ export default function App() {
         disabled={phase === 'opening'} onClick={switchLanguage}>
         {wedding.switchTo}
       </button>
-      <InvitationHero
-        wedding={wedding}
-        headingRef={heading}
-        sheetRef={sheet}
-        opened={opened}
-      />
-      {opened && (
-        <>
-          <Details wedding={wedding} scenes={scenes} onClose={close} />
-          <SceneNavigation scenes={scenes} labels={wedding.navigation} />
-        </>
-      )}
+      <Soundtrack ref={sound} config={wedding.audio} locale={wedding.locale} />
+      <div className="scene-deck" ref={slides.deck} data-moving={slides.moving}>
+        <InvitationHero
+          wedding={wedding}
+          headingRef={heading}
+          sheetRef={sheet}
+          active={opened && slides.active === 0}
+          discover={() => slides.visit(1)}
+        />
+        {opened && <Details wedding={wedding} scenes={scenes} active={slides.active} onClose={close} />}
+      </div>
+      {opened && <SceneNavigation scenes={scenes} labels={wedding.navigation} {...slides} />}
     </main>
   );
 }

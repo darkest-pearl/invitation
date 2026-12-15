@@ -1,3 +1,38 @@
+.motion-all { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-default { display: none; }
+  .motion-all { display: inline; }
+}
+
+.scene-deck { display: contents; }
+main[data-phase="open"] .scene-deck {
+  display: block;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overflow: clip;
+}
+.scene-deck > section:is(.scene, .hero-scene) {
+  scroll-padding-block-end: var(--nav-space);
+}
+main[data-phase="open"] .scene-deck > section {
+  position: absolute;
+  inset: 0;
+  min-block-size: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-width: none;
+}
+main[data-phase="open"] .scene-deck > section::-webkit-scrollbar { display: none; }
+/* Auto margins centre short sheets without cropping the start of a tall one. */
+main[data-phase="open"] .hero-scene { align-items: flex-start; }
+main[data-phase="open"] .hero-sheet { margin-block: auto; }
+main[data-phase="open"] .scene-deck > [inert]:not([data-sliding]) { visibility: hidden; }
+.scene-deck [data-sliding] { will-change: transform; pointer-events: none; }
+
 .scene-navigation {
   position: fixed;
   inset-inline: 0;

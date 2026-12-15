@@ -29,7 +29,10 @@ test('keyboard opens once, follows the invitation and restores focus on replay',
   const settled = await sheet.boundingBox();
 
   await page.getByRole('link', { name: wedding.hero.discover }).press('Enter');
+  await expect(page.locator('#countdown-title')).toBeFocused();
   await expect(page.locator('#countdown')).toBeInViewport();
+  await page.locator('.scene-progress [aria-controls="closing"]').press('Enter');
+  await expect(page.locator('#closing-title')).toBeFocused();
   await page.getByRole('button', { name: wedding.details.replay }).press('Enter');
   await expect(open).toBeFocused();
   await expect(open).toBeInViewport();
@@ -61,6 +64,8 @@ test('the chosen language survives extraction and both cards carry the attendanc
   await expect(page.locator('#hero-title')).toBeFocused({ timeout: 8000 });
   const cards = [page.locator('#invitation'), page.locator('#rsvp')];
   for (const card of cards) {
+    await page.locator('.scene-progress [aria-controls="' + await card.getAttribute('id') + '"]').click();
+    await expect(card).not.toHaveAttribute('inert');
     await expect(card.getByText('Ladies-only celebration.', { exact: true })).toBeVisible();
     await expect(card.getByText('Kindly note that this is an adults-only occasion.', { exact: true })).toBeVisible();
   }
@@ -69,6 +74,8 @@ test('the chosen language survives extraction and both cards carry the attendanc
   await expect(root).toHaveAttribute('dir', 'rtl');
   await expect(page).toHaveTitle(arabicTitle);
   for (const card of cards) {
+    await page.locator('.scene-progress [aria-controls="' + await card.getAttribute('id') + '"]').click();
+    await expect(card).not.toHaveAttribute('inert');
     await expect(card.getByText('الحفل خاص بالسيدات فقط', { exact: true })).toBeVisible();
     await expect(card.getByText('جنة الأطفال منازلهم', { exact: true })).toBeVisible();
   }

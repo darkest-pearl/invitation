@@ -3,6 +3,12 @@ const settings = typeof document === 'undefined' ? {} :
   JSON.parse(document.getElementById('owner-settings')?.textContent || '{}');
 const defaultLocale = settings.locale === 'en' ? 'en' : 'ar';
 
+// Off in the public sample. The protected evaluation build opts in via owner settings.
+const audio = {
+  enabled: false, src: '/audio/silk.mp3', volume: 0.3, loop: true, fadeInMs: 1600,
+  ...settings.audio,
+};
+
 const languages = {
   ar: {
     direction: 'rtl', title: 'دعوة زفاف', switchTo: 'English',
@@ -10,7 +16,7 @@ const languages = {
     cover: {
       title: 'دعوة زفاف', subtitle: 'يسرّنا حضوركِ',
       action: 'اضغطي على الختم لعرض حركة فتح الظرف',
-      animate: 'عرض حركة فتح الظرف', instant: 'فتح فوري دون حركة',
+      animate: 'عرض حركة فتح الظرف', animateAll: 'تحريك الظرف والبطاقات', instant: 'فتح فوري دون حركة',
     },
     hero: {
       intro: 'تتشرف أسرة العروس بدعوتكِ لحفل زفاف', request: 'تكتمل فرحتنا بحضوركِ',
@@ -43,7 +49,7 @@ const languages = {
     cover: {
       title: 'You’re Invited', subtitle: 'To our wedding',
       action: 'Tap the seal to play the opening animation', animate: 'Play opening animation',
-      instant: 'Open without animation',
+      animateAll: 'Animate opening and slides', instant: 'Open without animation',
     },
     hero: {
       intro: 'The bride’s family invites you to the wedding of', request: 'Join us in celebration',
@@ -76,7 +82,7 @@ function configuration(locale) {
   const copy = languages[locale];
   const personal = settings[locale] ?? {};
   return {
-    ...copy, locale, isPreview: true,
+    ...copy, locale, audio, isPreview: true,
     couple: { ...copy.couple, ...personal.couple, initials: settings.initials ?? ['B', 'G'] },
     hero: { ...copy.hero, ...personal.hero },
     blessing: {

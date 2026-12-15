@@ -142,6 +142,7 @@ test('local gallery loads on demand, falls back, navigates and returns focus', a
   await page.locator('.language-toggle').tap();
   await page.locator('.instant-open').tap();
   await expect(page.locator('.scene-progress button')).toHaveCount(6);
+  await page.locator('.scene-progress [aria-controls="gallery"]').tap();
   const thumbs = page.getByRole('button', { name: /^Open photo/ });
   await expect(thumbs).toHaveCount(5);
   await expect(thumbs.first().locator('img')).toHaveAttribute('loading', 'lazy');

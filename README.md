@@ -1,6 +1,6 @@
 # Wedding invitation
 
-Arabic opens by default. Switch to English from the cover or the invitation. Tap the seal or the play button and the real card rises from the lace envelope, then guests can swipe, scroll, use arrow keys or jump between five scenes. The public build uses generic copy and disables replies.
+Arabic opens by default. Switch to English from the cover or the invitation. Tap the seal or the play button and the real card rises from the lace envelope, then guests can swipe, use arrow keys or jump between five scenes. The public build uses generic copy and disables replies.
 
 [Earlier public sample](https://invitation-stationery-preview.vercel.app/) · [All screenshots and QA results](docs/REVIEW.md) · [Personalization checklist](docs/PERSONALIZATION.md)
 
@@ -29,7 +29,8 @@ On Linux CI, install Playwright with `--with-deps`. Browser tests start the prod
 
 - [The central configuration](src/wedding.config.js) supplies both languages, names, times, venue and RSVP settings. The public defaults contain no event data. Keep personalized overrides outside this repository.
 - [App](src/App.jsx) owns the opening and restores focus on replay. The normal seal and play button run the same 4.5-second opening with either motion preference. A separate control opens instantly. See [the timeline](src/lib/opening.js) and [device diagnostics](docs/REVIEW.md).
-- [InvitationHero](src/components/InvitationHero.jsx) renders real text. [Details](src/components/Details.jsx) keeps the other sections accessible by scrolling. Gallery items use local `src` and `alt` with optional `thumbnail` and `caption`. Keep the public gallery empty until approved assets are available.
+- [InvitationHero](src/components/InvitationHero.jsx) renders real text. [Details](src/components/Details.jsx) keeps all scenes mounted. [Navigation](src/components/SceneNavigation.jsx) slides two cards together over 1.2 seconds, reverses direction in Arabic and leaves long cards vertically scrollable. When reduced motion is enabled, slides change instantly unless the guest chooses “Animate opening and slides”. Gallery items use local `src` and `alt` with optional `thumbnail` and `caption`. Keep the public gallery empty until approved assets are available.
+- [Silk at Dusk](docs/SOUNDTRACK.md) is the optional original soundtrack. Only the protected review enables music. Tap the circular speaker to mute before opening or during playback.
 - [Global CSS](src/styles.css) defines the palette, typography, paper and responsive backdrop. Component styles live beside each component. See [asset provenance](public/assets/README.md).
 
 ## Boundaries

@@ -25,7 +25,7 @@ export default function Envelope({ initials, onRelease, onInstant, copy, buttonR
             ref={buttonRef}
             type="button"
             className="envelope"
-            onClick={onRelease}
+            onClick={() => onRelease()}
             aria-label={copy.action}
             aria-disabled={phase === 'opening'}
           >
@@ -33,11 +33,12 @@ export default function Envelope({ initials, onRelease, onInstant, copy, buttonR
           </button>
         </div>
         <div className="opening-actions">
-          <button type="button" className="motion-opt-in" disabled={phase === 'opening'} onClick={onRelease}>
+          <button type="button" className="motion-opt-in" disabled={phase === 'opening'} onClick={() => onRelease(true)}>
             <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
               <path d="M3 2Q3 1 4 1.5L14 7.5Q15 8 14 8.5L4 14.5Q3 15 3 14Z" />
             </svg>
-            {copy.animate}
+            <span className="motion-default">{copy.animate}</span>
+            <span className="motion-all">{copy.animateAll}</span>
           </button>
           <button type="button" className="instant-open" disabled={phase === 'opening'} onClick={onInstant}>{copy.instant}</button>
         </div>

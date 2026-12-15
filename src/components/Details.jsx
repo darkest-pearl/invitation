@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { safeDirections } from '../lib/wedding.js';
 import Countdown from './Countdown.jsx';
 import Rsvp from './Rsvp.jsx';
@@ -70,28 +69,14 @@ function Venue({ wedding }) {
   );
 }
 
-function Scene({ scene, wedding, children }) {
+function Scene({ scene, wedding, active, children }) {
   const { id, title, art } = scene;
-  const section = useRef(null);
-  useEffect(() => {
-    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // No hidden initial state. Content remains readable if observation fails.
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('arriving');
-        observer.disconnect();
-      }
-    }, { rootMargin: '0px 0px -8%' });
-    observer.observe(section.current);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section ref={section} id={id} className="scene" aria-labelledby={id + '-title'}>
+    <section inert={!active} id={id} className="scene" aria-labelledby={id + '-title'}>
       <div className="folio">
         <div className="stationery sheet">
           <div className="sheet-border" aria-hidden="true"><i /><i /><i /><i /></div>
-          {art && <img className="engraving" alt="" loading="lazy" decoding="async"
+          {art && <img className="engraving" alt="" decoding="async"
             width="512" height={id === 'closing' ? 372 : 512}
             src={'/assets/engravings/' + art + '.webp'} />}
           {id === 'rsvp' && (
@@ -108,7 +93,7 @@ function Scene({ scene, wedding, children }) {
   );
 }
 
-export default function Details({ wedding, scenes, onClose }) {
+export default function Details({ wedding, scenes, active, onClose }) {
   const { details, program, rsvp, gallery, couple } = wedding;
   const contents = {
     countdown: <Countdown target={wedding.eventStart} timezone={wedding.timezone} copy={details} />,
@@ -126,7 +111,7 @@ export default function Details({ wedding, scenes, onClose }) {
       </>
     ),
   };
-  return scenes.slice(1).map(scene => (
-    <Scene key={scene.id} scene={scene} wedding={wedding}>{contents[scene.id]}</Scene>
+  return scenes.slice(1).map((scene, index) => (
+    <Scene key={scene.id} active={active === index + 1} scene={scene} wedding={wedding}>{contents[scene.id]}</Scene>
   ));
 }

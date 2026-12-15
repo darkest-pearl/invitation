@@ -2,7 +2,7 @@ import { eventTime } from '../lib/wedding.js';
 import Attendance from './Attendance.jsx';
 import './hero.css';
 
-export default function InvitationHero({ wedding, headingRef, sheetRef, opened }) {
+export default function InvitationHero({ wedding, headingRef, sheetRef, active, discover }) {
   const { blessing, couple, eventStart, timezone, locale, hero, venue } = wedding;
   const instant = eventTime(eventStart, timezone);
   const end = eventTime(wedding.eventEnd, timezone);
@@ -15,7 +15,7 @@ export default function InvitationHero({ wedding, headingRef, sheetRef, opened }
   });
 
   return (
-    <section className="hero-scene" id="invitation" aria-labelledby="hero-title" inert={!opened}>
+    <section className="hero-scene" id="invitation" aria-labelledby="hero-title" inert={!active}>
       <div ref={sheetRef} className="stationery hero-sheet">
         <div className="hero-frame" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="hero-letter">
@@ -50,7 +50,7 @@ export default function InvitationHero({ wedding, headingRef, sheetRef, opened }
             <p>{venue.name || hero.venuePending}</p>
           </div>
           <Attendance notices={wedding.notices} />
-          <a className="hero-discover" href="#countdown">{hero.discover}</a>
+          <a className="hero-discover" href="#countdown" onClick={event => { event.preventDefault(); discover(); }}>{hero.discover}</a>
         </div>
       </div>
     </section>

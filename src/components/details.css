@@ -245,18 +245,6 @@
 #closing .signature span { font: italic .63em Georgia, serif; }
 #closing .ink-action { margin-top: 2cqi; }
 #closing .sheet > p:not(.signature) { max-width: 86%; }
-@media (prefers-reduced-motion: no-preference) {
-  .arriving .folio { animation: unfold .66s cubic-bezier(.2,.65,.21,1) backwards; }
-  .arriving .engraving { animation: press .83s ease-out backwards; }
-  .arriving .hero-divider { animation: ink-rule .7s .12s both; }
-  @keyframes unfold {
-    from { opacity: .38; transform: translateY(2.5rem) rotate(-1.5deg); }
-  }
-  @keyframes press {
-    from { opacity: .3; transform: translateY(.8rem); }
-  }
-  @keyframes ink-rule { from { transform: scaleX(.2); } }
-}
 @media (max-height: 680px) {
   .sheet { gap: 3cqi; }
   .engraving, #countdown .engraving, #dress .engraving { max-width: 48cqi; }
