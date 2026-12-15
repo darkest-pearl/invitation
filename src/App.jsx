@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { wedding } from './wedding.config.js';
 import Envelope from './components/Envelope.jsx';
 import InvitationHero from './components/InvitationHero.jsx';
-import Details from './components/Details.jsx';
+import Details, { invitationScenes } from './components/Details.jsx';
+import SceneNavigation from './components/SceneNavigation.jsx';
+
+const scenes = invitationScenes(wedding);
 
 export default function App() {
   const [opened, setOpened] = useState(false);
@@ -27,7 +30,8 @@ export default function App() {
   return opened ? (
     <main>
       <InvitationHero wedding={wedding} headingRef={heading} />
-      <Details wedding={wedding} onClose={close} />
+      <Details wedding={wedding} scenes={scenes} onClose={close} />
+      <SceneNavigation scenes={scenes} labels={wedding.navigation} />
     </main>
   ) : (
     <Envelope

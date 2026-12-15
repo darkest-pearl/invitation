@@ -1,0 +1,74 @@
+.scene-navigation {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: max(14px, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 1rem);
+  margin-inline: auto;
+  background: rgb(245 240 230 / 91%);
+  border: 1px solid #a1804666;
+  border-radius: 2rem;
+  box-shadow: 0 3px 12px #492c171a, inset 0 0 0 2px #fffcf599;
+}
+
+body:has(dialog[open]) .scene-navigation { visibility: hidden; }
+
+.scene-navigation button {
+  display: grid;
+  place-items: center;
+  block-size: 44px;
+  inline-size: 44px;
+  color: var(--ink);
+  border-radius: 2rem;
+  touch-action: manipulation;
+}
+
+.scene-navigation button:disabled { opacity: .34; }
+.scene-navigation button:focus-visible { outline-offset: -3px; }
+.scene-navigation button:enabled:hover { color: var(--wine); }
+
+.scene-back svg,
+.scene-navigation:dir(rtl) .scene-forward svg { transform: scaleX(-1); }
+.scene-navigation:dir(rtl) .scene-back svg { transform: none; }
+
+.scene-progress {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.scene-progress::before {
+  content: '';
+  position: absolute;
+  inset-inline: 12px;
+  height: 1px;
+  background: var(--gold);
+  opacity: .55;
+}
+
+.scene-progress button {
+  position: relative;
+  inline-size: clamp(24px, 7vw, 32px);
+}
+
+.scene-progress button::before {
+  content: '';
+  width: 7px;
+  aspect-ratio: 1;
+  border: 1px solid #876735;
+  background: var(--ivory);
+  border-radius: 50%;
+  transform: rotate(45deg);
+  transition: transform .24s ease, border-radius .24s ease, background .24s ease;
+}
+
+.scene-progress button:hover::before { background: var(--champagne); }
+.scene-progress button[aria-current]::before {
+  border-radius: 1px;
+  background: var(--wine);
+  border-color: var(--wine);
+  transform: rotate(45deg) scale(1.35);
+}

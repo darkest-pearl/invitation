@@ -19,17 +19,17 @@ export const wedding = {
     request: 'Request the pleasure of your company',
     occasion: 'at the celebration of their wedding',
     datePending: 'Date and time to be announced',
-    timePending: 'Time to be announced',
     venuePending: 'Venue to be announced',
     discover: 'Discover the celebration',
   },
+  // Use an IANA zone and ISO 8601 timestamp with a matching explicit offset.
+  // The invitation formats these in the event zone, even for overseas guests.
   timezone: null,
   eventStart: null,
-  displayDate: null,
-  displayTime: null,
-  venue: { name: null, address: null, mapsUrl: null },
-  program: [],
-  dressCode: '', // null hides this section. An empty string shows the preview.
+  venue: { name: null, address: null, mapsUrl: null, mapsApproved: false },
+  program: [], // Ordered entries of { time, title, description? }.
+  dressCode: '', // null hides the section. Empty text shows a pending note.
+  dressPalette: [], // Optional { name, hex } swatches for an approved dress code.
   rsvp: {
     enabled: false,
     deadline: null,
@@ -40,23 +40,32 @@ export const wedding = {
     accept: 'Joyfully accept',
     decline: 'Regretfully decline',
     privacy: 'No guest information is collected or transmitted by this preview.',
+    name: 'Full name',
+    count: 'Number of guests',
+    submit: 'Send RSVP',
   },
-  gallery: [],
+  gallery: [], // Approved local artwork only. See docs/PERSONALIZATION.md.
   audio: null,
+  navigation: {
+    navigation: 'Invitation sections',
+    previous: 'Previous section',
+    next: 'Next section',
+    invitation: 'Invitation',
+  },
   details: {
-    preview: 'Design preview · Wedding details to be confirmed',
     countdown: 'Until we celebrate',
-    datePending: 'The date will be announced here.',
+    units: { days: 'Days', hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds' },
+    datePending: 'Date to be announced',
     started: 'The celebration has begun!',
     venue: 'The venue',
     directions: 'Get directions',
     program: 'The celebration',
-    programPending: 'The wedding program will be shared here.',
+    programPending: 'Program to be announced',
     dress: 'Dress code',
     dressPending: 'Details to be confirmed',
     rsvp: 'Kindly RSVP',
     gallery: 'Our moments',
-    galleryPending: 'Personal photographs will be added once approved.',
+    galleryPending: 'Photographs to follow',
     signOff: 'With love',
     closing: 'We look forward to celebrating with you.',
     replay: 'Return to envelope',

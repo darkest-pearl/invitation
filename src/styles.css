@@ -10,6 +10,7 @@
   --champagne: #d9c8ac;
   --script: 'Pinyon Script', 'Segoe Script', cursive;
   --serif: 'Cormorant Garamond', Georgia, serif;
+  --nav-space: calc(5rem + env(safe-area-inset-bottom, 0px));
   color: var(--ink);
   background: var(--ivory);
   font-family: Georgia, 'Times New Roman', serif;
@@ -49,7 +50,8 @@ button:disabled { cursor: not-allowed; }
   outline: 3px solid var(--wine);
   outline-offset: 5px;
 }
-h1:focus { outline: none; }
+html:has(.scene-navigation) { scroll-padding-block-end: var(--nav-space); }
+:is(h1, h2):focus { outline: none; }
 
 .stationery {
   position: relative;

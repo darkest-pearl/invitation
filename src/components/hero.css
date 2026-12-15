@@ -2,13 +2,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-block-size: 100svh;
-  padding: clamp(1rem, 4svh, 3rem) 4vw;
+  min-block-size: 100dvh;
+  padding: max(1rem, 2.5svh) 4vw var(--nav-space);
 }
 
 .hero-sheet {
   container-type: inline-size;
-  inline-size: min(100%, clamp(23rem, 60svh, 35rem));
+  inline-size: min(100%, clamp(21rem, calc(66svh - 5rem), 35rem));
 }
 
 /* Measure the engraving and type against the width of the paper. */
@@ -131,6 +131,11 @@
 }
 
 .hero-discover:hover { color: var(--wine); }
+
+@media (max-height: 680px) {
+  .hero-letter { gap: 2cqi; padding-block: 6cqi 8cqi; min-height: 140cqi; }
+  .hero-crest { width: 29cqi; font-size: 10cqi; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-sheet { animation: settle-paper .56s cubic-bezier(.2,.7,.2,1); }

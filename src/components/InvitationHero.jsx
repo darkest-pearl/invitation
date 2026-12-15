@@ -1,7 +1,12 @@
+import { eventTime } from '../lib/wedding.js';
 import './hero.css';
 
 export default function InvitationHero({ wedding, headingRef }) {
-  const { blessing, couple, displayDate, displayTime, hero, venue } = wedding;
+  const { blessing, couple, eventStart, timezone, locale, hero, venue } = wedding;
+  const instant = eventTime(eventStart, timezone);
+  const date = instant === null ? null : new Intl.DateTimeFormat(locale, {
+    timeZone: timezone, dateStyle: 'long', timeStyle: 'short',
+  }).format(instant);
 
   return (
     <section className="hero-scene" id="invitation" aria-labelledby="hero-title">
@@ -28,7 +33,7 @@ export default function InvitationHero({ wedding, headingRef }) {
 
           <div className="hero-divider" aria-hidden="true" />
           <div className="hero-details">
-            <p>{displayDate ? <>{displayDate} · {displayTime || hero.timePending}</> : hero.datePending}</p>
+            <p>{date ? <time dateTime={eventStart}>{date}</time> : hero.datePending}</p>
             <p>{venue.name || hero.venuePending}</p>
           </div>
           <a className="hero-discover" href="#countdown">{hero.discover}</a>
