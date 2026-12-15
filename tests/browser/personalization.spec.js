@@ -171,10 +171,14 @@ test('local gallery loads on demand, falls back, navigates and returns focus', a
   await viewer.getByRole('button', { name: 'Previous' }).tap();
   await expect(viewer).toContainText('1 / 5');
   await page.keyboard.press('Escape');
+  // Native focus restoration can precede the dialog's close event. Wait for
+  // React to clear the last photo before moving focus to another thumbnail.
+  await expect(page.locator('dialog figure')).toHaveCount(0);
   await expect(thumbs.first()).toBeFocused();
   await thumbs.nth(2).press('Enter');
   await expect(viewer).toContainText('3 / 5');
   await viewer.getByRole('button', { name: 'Close gallery' }).tap();
+  await expect(page.locator('dialog figure')).toHaveCount(0);
   await expect(thumbs.nth(2)).toBeFocused();
   expect(problems).toEqual([]);
 });
