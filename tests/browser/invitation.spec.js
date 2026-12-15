@@ -118,6 +118,11 @@ for (const [width, height] of [[320, 568], [375, 812], [390, 844], [430, 932], [
       await expect(page.locator('#rsvp input:enabled')).toHaveCount(0);
       await expect(page.locator('#location a')).toHaveCount(0);
       await expect(page.locator('#gallery, #dress, #program')).toHaveCount(0);
+      await page.locator('.scene-progress [aria-controls="closing"]').click();
+      const closing = await page.locator('#closing .sheet').boundingBox();
+      const nav = await page.locator('.scene-navigation').boundingBox();
+      expect(closing.y + closing.height).toBeLessThan(nav.y);
+      await page.locator('.scene-progress [aria-controls="invitation"]').click();
       await expectNoOverflow(page);
       await page.locator('.language-toggle').click();
       await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');

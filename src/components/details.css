@@ -100,7 +100,7 @@
   font-size: max(.625rem, 2.95cqi);
   letter-spacing: .045em;
 }
-#location .folio, #gallery .folio { width: min(100%, 36rem, max(22rem, 70svh)); }
+#location .folio, #gallery .folio { width: min(100%, 36rem, max(22rem, 61svh)); }
 #location .folio::before, #closing .folio::before {
   content: '';
   position: absolute;
@@ -232,7 +232,7 @@
 #gallery .sheet:has(.gallery-grid) .engraving { display: none; }
 #gallery .gallery-grid { width: 95%; }
 #gallery h2 { font-size: 13cqi; }
-#closing .folio { width: min(94%, 39rem, max(22rem, 68svh)); }
+#closing .folio { width: min(94%, 39rem, max(22rem, 59svh)); }
 #closing .folio::before {
   inset: -5cqi -2cqi 8cqi;
   transform: rotate(-4deg);
@@ -287,4 +287,7 @@
 #rsvp input { font-size: max(16px, 4.5cqi); }
 @media (max-height: 680px) {
   #rsvp .sheet { gap: 1.4cqi; }
+  #rsvp .rsvp-form:lang(en) { width: 100%; font-size: .94rem; line-height: 1.2; }
+  #rsvp .reply-note { margin-top: 1.75cqi; font-size: .85rem; line-height: 1.25; }
+  #rsvp .reply-note:lang(ar) { font-size: .97rem; }
 }
