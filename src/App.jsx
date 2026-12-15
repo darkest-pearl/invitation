@@ -4,6 +4,22 @@ import Envelope from './components/Envelope.jsx';
 import InvitationHero from './components/InvitationHero.jsx';
 import Details, { invitationScenes } from './components/Details.jsx';
 import SceneNavigation from './components/SceneNavigation.jsx';
+import { capabilities, duration, playOpening } from './lib/opening.js';
+
+const diagnose = new URLSearchParams(location.search).get('diagnostics') === '1';
+const build = document.querySelector('meta[name="invitation-build"]')?.content || 'local';
+
+function Diagnostics({ mode, step, reason, elapsed }) {
+  return (
+    <aside className="opening-diagnostics" dir="ltr" lang="en" aria-label="Opening diagnostics">
+      <p>Build {build}</p>
+      <p>Reduced motion: {String(mode.reduced)} · Clipping: {String(mode.clip)} · 3D: {String(mode.depth)}</p>
+      <p>Renderer: {mode.renderer} · Clock: {mode.raf ? 'rAF' : 'timer'}</p>
+      <p>Phase: {step} · Computed duration: {elapsed === 0 ? 0 : duration} ms</p>
+      <p>Fallback: {reason || mode.reason} {elapsed !== null && '· Elapsed: ' + elapsed + ' ms'}</p>
+    </aside>
+  );
+}
 
 export default function App() {
   const [wedding, setWedding] = useState(initial);
@@ -14,7 +30,11 @@ export default function App() {
   const button = useRef(null);
   const sheet = useRef(null);
   const returning = useRef(false);
-  const [optedIn, setOptedIn] = useState(false);
+  const [mode, setMode] = useState(capabilities);
+  const [step, setStep] = useState('closed');
+  const [reason, setReason] = useState('');
+  const [elapsed, setElapsed] = useState(null);
+  const start = useRef(0);
   const activeScene = useRef(null);
 
   useLayoutEffect(() => {
@@ -40,53 +60,45 @@ export default function App() {
     }
   }, [opened]);
 
-  function release(play = false) {
+  function release() {
     if (phase !== 'closed') return;
-    setOptedIn(play);
-    if ((!play && matchMedia('(prefers-reduced-motion: reduce)').matches) ||
-        !window.CSS?.supports('clip-path', 'polygon(0 0, 100% 0, 50% 100%)')) {
-      setPhase('open');
-      return;
-    }
-
-    // Invert the final sheet into the pocket once. The compositor handles every
-    // frame from here, even when localized copy changes the height of the paper.
-    const pocket = button.current.getBoundingClientRect();
-    const card = sheet.current.getBoundingClientRect();
-    const scale = Math.min(.92 * pocket.height / card.height, .9 * pocket.width / card.width);
-    const offset = pocket.top + pocket.height / 2 - card.top - card.height / 2;
-    sheet.current.style.setProperty('--inside-scale', scale);
-    sheet.current.style.setProperty('--inside-y', offset + 'px');
+    start.current = performance.now();
+    setMode(capabilities());
+    setStep('seal');
     setPhase('opening');
+  }
+
+  function instant() {
+    setMode(capabilities());
+    setReason('instant opening selected');
+    setStep('open');
+    setElapsed(0);
+    setPhase('open');
   }
 
   useLayoutEffect(() => {
     if (phase !== 'opening') return;
-    const paper = sheet.current;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const finish = () => setPhase('open');
-    const duration = parseFloat(getComputedStyle(paper).animationDuration);
-    if (!duration || (motion.matches && !optedIn)) {
-      finish();
-      return;
-    }
-    // Keep the invitation usable if animation events are suppressed.
-    const fallback = window.setTimeout(finish, duration * 1000 + 350);
-    motion.addEventListener('change', finish);
-    return () => {
-      window.clearTimeout(fallback);
-      motion.removeEventListener('change', finish);
-    };
-  }, [phase, optedIn]);
+    return playOpening(button.current, sheet.current, mode, setStep, error => {
+      setReason(error || '');
+      setElapsed(Math.round(performance.now() - start.current));
+      setStep('open');
+      setPhase('open');
+    });
+  }, [phase, mode]);
 
   function close() {
+    setMode(capabilities());
+    setReason('');
+    setElapsed(null);
+    setStep('closed');
     returning.current = true;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     setPhase('closed');
   }
 
   return (
-    <main data-phase={phase} data-play={phase === 'opening' && optedIn}>
+    <main data-phase={phase} data-step={step} data-renderer={mode.renderer}>
+      {diagnose && <Diagnostics mode={mode} step={step} reason={reason} elapsed={elapsed} />}
       {!opened && (
         <Envelope
           initials={wedding.couple.initials}
@@ -94,6 +106,7 @@ export default function App() {
           buttonRef={button}
           phase={phase}
           onRelease={release}
+          onInstant={instant}
         />
       )}
       <button type="button" className="language-toggle"
@@ -106,7 +119,6 @@ export default function App() {
         headingRef={heading}
         sheetRef={sheet}
         opened={opened}
-        onSettled={() => setPhase('open')}
       />
       {opened && (
         <>

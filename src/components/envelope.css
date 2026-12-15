@@ -2,7 +2,9 @@
 main:not([data-phase="open"]) {
   position: relative;
   isolation: isolate;
+  height: 100vh;
   height: 100dvh;
+  overflow: hidden;
   overflow: clip;
 }
 
@@ -31,8 +33,7 @@ main[data-phase="closed"] .hero-scene { visibility: hidden; }
   transform: translateX(-.14em);
 }
 
-.cover-heading p,
-.cover-hint {
+.cover-heading p {
   font: 600 clamp(.82rem, calc(var(--letter-width) * .035), 1.37rem)/1.4 var(--serif);
   text-transform: uppercase;
   letter-spacing: .4em;
@@ -54,20 +55,43 @@ main[data-phase="closed"] .hero-scene { visibility: hidden; }
   -webkit-tap-highlight-color: transparent;
 }
 
-.cover-hint {
-  display: block;
-  margin-block-start: var(--letter-gap);
-  letter-spacing: .28em;
-  font-size: clamp(.78rem, calc(var(--letter-width) * .032), 1.25rem);
+.opening-actions {
+  margin-block-start: clamp(16px, 4svh, 40px);
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
 }
 
-.cover-hint::before {
-  content: '';
-  display: block;
-  inline-size: 26%;
-  aspect-ratio: 4;
-  margin: 0 auto .9em;
-  background: url('/assets/ornaments/flourish.svg') center / contain no-repeat;
+.opening-actions button {
+  min-height: 44px;
+  padding-inline: 1.1rem;
+  font: 600 1.12rem var(--serif);
+  color: var(--wine);
+}
+.opening-actions:lang(ar) button { font: 400 1.22rem/1.35 var(--arabic); }
+.opening-actions .motion-opt-in {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  background: var(--wine);
+  color: var(--ivory);
+  border: 1px solid #9e7353;
+  outline: 1px solid #dcbd858f;
+  outline-offset: -4px;
+  box-shadow: 0 4px 12px #492c1730;
+}
+.opening-actions .motion-opt-in:focus-visible {
+  outline: 3px solid var(--wine);
+  outline-offset: 4px;
+}
+.instant-open { text-decoration: underline; text-underline-offset: .28em; }
+@media (max-height: 510px) {
+  .cover { --letter-width: min(74vw, 55svh); }
+  .opening-actions { display: flex; justify-content: center; gap: .5rem; width: 96vw; }
+  .envelope-wrap { display: flex; flex-direction: column; align-items: center; }
+  .envelope-paper { width: 100%; }
+  .opening-actions button { font-size: 1rem; padding-inline: .55rem; }
+  .opening-actions:lang(ar) button { font-size: 1rem; }
 }
 
 .envelope-paper {
@@ -76,7 +100,7 @@ main[data-phase="closed"] .hero-scene { visibility: hidden; }
   aspect-ratio: 1570 / 918;
 }
 
-.envelope-paper::before,
+.envelope-back,
 .envelope-pocket,
 .envelope-pocket::before,
 .envelope-flap,
@@ -86,7 +110,7 @@ main[data-phase="closed"] .hero-scene { visibility: hidden; }
   inset: 0;
 }
 
-.envelope-paper::before {
+.envelope-back {
   background: linear-gradient(#1c1319ab, #080508f7 80%),
     var(--lace) center top / 215% auto, var(--ink);
   box-shadow: 0 2px 4px #1f100983, 0 12px 17px -5px #39200fc9, 0 21px 40px -8px #492c1770;
@@ -150,76 +174,39 @@ main[data-phase="closed"] .hero-scene { visibility: hidden; }
   .cover[data-state="closed"] .envelope:hover .seal { scale: 1.045; }
 }
 
-/* The front pocket sits above the invitation. Only the flap crosses it,
-   at the instant its hinged edge is facing the viewer. */
-.cover[data-state="opening"] .cover-heading,
-.cover[data-state="opening"] .cover-hint {
-  animation: cover-retire .46s ease both;
-}
-
-.cover[data-state="opening"] .seal {
-  animation: seal-release .52s cubic-bezier(.3, 0, .55, 1) both;
-}
-
 .cover[data-state="opening"] .envelope {
   cursor: default;
   outline: none;
 }
-
 .cover[data-state="opening"] .envelope-pocket {
   filter: drop-shadow(0 -2px 3px #140c0c59);
 }
-
-.cover[data-state="opening"] .envelope-pocket::before {
+main[data-renderer="perspective"] .cover[data-state="opening"] .envelope-pocket::before {
   clip-path: polygon(0 0, 1% 11.4%, 50% 78.6%, 99% 11.4%, 100% 0, 100% 100%, 0 100%);
 }
+.envelope-flap { transform-origin: center top; }
 
-.cover[data-state="opening"] .envelope-flap::before {
-  animation: flap-lift .84s .34s ease-in-out both;
+/* Two rectangular crops of the same photograph meet at the fold.
+   Overflow and scaleY work without polygon masks or perspective. */
+main[data-renderer="flat"] .envelope-flap,
+main[data-renderer="flat"] .envelope-pocket {
+  height: 50%;
+  overflow: hidden;
 }
+main[data-renderer="flat"] .envelope-pocket { top: 50%; }
+main[data-renderer="flat"] .envelope-flap::before,
+main[data-renderer="flat"] .envelope-pocket::before {
+  height: 200%;
+  clip-path: none;
+}
+main[data-renderer="flat"] .envelope-pocket::before { top: -100%; }
 
-.cover[data-state="opening"] .envelope-paper::before,
-.cover[data-state="opening"] .envelope-pocket,
-.cover[data-state="opening"] .envelope-flap {
-  animation: sleeve-drop 1.2s 1.08s cubic-bezier(.52, 0, .66, 1) both;
-}
-
-.cover[data-state="opening"] .envelope-flap {
-  animation-name: sleeve-drop, pass-hinge;
-  animation-duration: 1.2s, .76s;
-  animation-delay: 1.08s, 0s;
-  animation-timing-function: cubic-bezier(.52, 0, .66, 1), step-end;
-}
-
-@keyframes seal-release {
-  45% { transform: translate(-50%, -56%) scale(1.085) rotate(-6deg); opacity: 1; }
-  to { transform: translate(-47%, -87%) scale(1.16) rotate(-13deg); opacity: 0; }
-}
-
-@keyframes pass-hinge {
-  from { z-index: 4; }
-  to { z-index: 1; }
-}
-
-@keyframes flap-lift {
-  from { transform: perspective(1250px) rotateX(0deg); }
-  to { transform: perspective(1250px) rotateX(177deg); }
-}
-
-@keyframes sleeve-drop {
-  to { transform: translateY(calc(100dvh + 30%)); }
-}
-
-@keyframes cover-retire {
-  to { opacity: 0; }
-}
 .cover:lang(ar) h1 {
   font: 400 calc(var(--letter-width) * .152)/1.4 var(--arabic);
   transform: none;
 }
-.cover:lang(ar) .cover-heading p, .cover:lang(ar) .cover-hint {
+.cover:lang(ar) .cover-heading p {
   font: 400 clamp(1.15rem, calc(var(--letter-width) * .055), 1.7rem)/1.42 var(--arabic);
   padding: 0;
   letter-spacing: normal;
 }
-.cover:lang(ar) .cover-hint::before { margin-bottom: .4em; }

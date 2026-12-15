@@ -9,8 +9,8 @@ const languages = {
     couple: { bride: 'العروس', groom: 'العريس', and: 'و' },
     cover: {
       title: 'دعوة زفاف', subtitle: 'يسرّنا حضوركِ',
-      hint: 'اضغطي على الختم لفتح الدعوة', action: 'اضغطي على الختم لفتح الدعوة',
-      animate: 'عرض حركة فتح الظرف',
+      action: 'اضغطي على الختم لعرض حركة فتح الظرف',
+      animate: 'عرض حركة فتح الظرف', instant: 'فتح فوري دون حركة',
     },
     hero: {
       intro: 'تتشرف أسرة العروس بدعوتكِ لحفل زفاف', request: 'تكتمل فرحتنا بحضوركِ',
@@ -41,8 +41,9 @@ const languages = {
     direction: 'ltr', title: 'Wedding Invitation', switchTo: 'العربية',
     couple: { bride: 'Bride', groom: 'Groom', and: '&' },
     cover: {
-      title: 'You’re Invited', subtitle: 'To our wedding', hint: 'Tap the seal to open',
-      action: 'Tap the seal to open wedding invitation', animate: 'Play opening animation',
+      title: 'You’re Invited', subtitle: 'To our wedding',
+      action: 'Tap the seal to play the opening animation', animate: 'Play opening animation',
+      instant: 'Open without animation',
     },
     hero: {
       intro: 'The bride’s family invites you to the wedding of', request: 'Join us in celebration',

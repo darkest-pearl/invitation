@@ -2,7 +2,7 @@ import { eventTime } from '../lib/wedding.js';
 import Attendance from './Attendance.jsx';
 import './hero.css';
 
-export default function InvitationHero({ wedding, headingRef, sheetRef, opened, onSettled }) {
+export default function InvitationHero({ wedding, headingRef, sheetRef, opened }) {
   const { blessing, couple, eventStart, timezone, locale, hero, venue } = wedding;
   const instant = eventTime(eventStart, timezone);
   const end = eventTime(wedding.eventEnd, timezone);
@@ -16,13 +16,7 @@ export default function InvitationHero({ wedding, headingRef, sheetRef, opened, 
 
   return (
     <section className="hero-scene" id="invitation" aria-labelledby="hero-title" inert={!opened}>
-      <div
-        ref={sheetRef}
-        className="stationery hero-sheet"
-        onAnimationEnd={event => {
-          if (event.target === event.currentTarget && event.animationName === 'extract-letter') onSettled();
-        }}
-      >
+      <div ref={sheetRef} className="stationery hero-sheet">
         <div className="hero-frame" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="hero-letter">
           <div className="hero-crest" aria-hidden="true" dir="ltr">

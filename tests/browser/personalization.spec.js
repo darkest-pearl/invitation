@@ -58,7 +58,7 @@ test('approved settings populate the invitation, timeline, palette and direction
     rsvp: { ...wedding.rsvp, enabled: true },
   });
   await page.goto(server.resolvedUrls.local[0]);
-  await page.locator('.seal').tap();
+  await page.locator('.instant-open').tap();
   await expect(page.locator('#invitation time')).toBeVisible();
   await expect(page.locator('.hero-blessing')).toHaveCount(0);
   await expect(page.locator('#countdown [role="timer"] strong')).toHaveCount(4);
@@ -74,7 +74,7 @@ test('approved settings populate the invitation, timeline, palette and direction
 test('past event celebrates and optional dress code disappears from navigation', async ({ page }) => {
   await configure(page, { eventStart: new Date(0).toISOString(), timezone: 'UTC', dressCode: null });
   await page.goto(server.resolvedUrls.local[0]);
-  await page.locator('.seal').tap();
+  await page.locator('.instant-open').tap();
   await expect(page.locator('#countdown')).toContainText(wedding.details.started);
   await expect(page.locator('#dress, nav [aria-controls="dress"]')).toHaveCount(0);
   await expect(page.locator('.scene-progress button')).toHaveCount(5);
@@ -92,7 +92,7 @@ for (const [locale, reply, count] of [['ar', 'accept', '2'], ['en', 'decline', '
     await configure(page, { rsvp: { ...wedding.rsvp, enabled: true, phone, maxGuests: 2 } });
     await page.goto(server.resolvedUrls.local[0]);
     if (locale === 'en') await page.locator('.language-toggle').tap();
-    await page.locator('.seal').tap();
+    await page.locator('.instant-open').tap();
     await page.locator('.scene-progress [aria-controls="rsvp"]').tap();
 
     const form = page.locator('#rsvp form');
@@ -140,7 +140,7 @@ test('local gallery loads on demand, falls back, navigates and returns focus', a
   }));
   await page.goto(server.resolvedUrls.local[0]);
   await page.locator('.language-toggle').tap();
-  await page.locator('.seal').tap();
+  await page.locator('.instant-open').tap();
   await expect(page.locator('.scene-progress button')).toHaveCount(6);
   const thumbs = page.getByRole('button', { name: /^Open photo/ });
   await expect(thumbs).toHaveCount(5);

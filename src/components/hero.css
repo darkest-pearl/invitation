@@ -139,29 +139,7 @@
 
 main[data-phase="opening"] .hero-sheet {
   z-index: 2;
-  animation: extract-letter 2.6s both, lift-letter 2.6s both;
-}
-
-/* Hold through the hinge turn, lift clear of the pocket, then ease down
-   to the sheet's native, untransformed layout. No crossfade or duplicate. */
-@keyframes extract-letter {
-  0%, 43% {
-    transform: scale(var(--inside-scale));
-    animation-timing-function: cubic-bezier(.38, 0, .26, 1);
-  }
-  100% { transform: scale(1); }
-}
-
-@keyframes lift-letter {
-  0%, 39% {
-    translate: 0 var(--inside-y);
-    animation-timing-function: cubic-bezier(.44, 0, .3, 1);
-  }
-  65% {
-    translate: 0 min(-4svh, calc(.34 * var(--inside-y) - 4svh));
-    animation-timing-function: cubic-bezier(.32, 0, .18, 1);
-  }
-  100% { translate: 0 0; }
+  will-change: transform;
 }
 
 main:not([data-phase="open"]) .hero-discover { opacity: 0; }

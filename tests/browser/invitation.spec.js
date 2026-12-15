@@ -10,46 +10,37 @@ async function expectNoOverflow(page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-test('tapping the seal still opens the card if animation events are unavailable', async ({ page }) => {
-  await page.goto('/');
-  await page.addStyleTag({ content: '* { animation: none !important }' });
-  await page.locator('.seal').click();
-  await expect(page.locator('#hero-title')).toBeFocused({ timeout: 1000 });
-});
-
-test('reduced motion provides an explicit one-time animated opening', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await page.locator('.motion-opt-in').click();
-  await expect(page.locator('.hero-sheet')).toHaveCSS('animation-name', /extract-letter/);
-  await expect(page.locator('#hero-title')).toBeFocused();
-  await page.getByRole('button', { name: wedding.details.replay }).click();
-  await page.locator('.seal').click();
-  await expect(page.locator('#hero-title')).toBeFocused({ timeout: 1000 });
-});
-
 test('keyboard opens once, follows the invitation and restores focus on replay', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const open = page.getByRole('button', { name: wedding.cover.action });
   await expect(open).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const pocket = page.locator('.envelope-pocket');
+  const closedPocket = await pocket.boundingBox();
   await page.keyboard.press('Tab');
   await expect(open).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(open).toBeDisabled();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#hero-title')).toBeFocused();
+  await expect(page.locator('#hero-title')).toBeFocused({ timeout: 8000 });
   await expect(page.locator('#invitation')).toHaveCount(1);
+  const sheet = page.locator('.hero-sheet');
+  const settled = await sheet.boundingBox();
 
   await page.getByRole('link', { name: wedding.hero.discover }).press('Enter');
   await expect(page.locator('#countdown')).toBeInViewport();
   await page.getByRole('button', { name: wedding.details.replay }).press('Enter');
   await expect(open).toBeFocused();
   await expect(open).toBeInViewport();
+  await expect(page.locator('.scene-navigation')).toHaveCount(0);
+  expect(await pocket.boundingBox()).toEqual(closedPocket);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.keyboard.press('Space');
-  await expect(page.locator('#hero-title')).toBeFocused({ timeout: 1000 });
+  await expect(page.locator('.cover')).toHaveAttribute('data-state', 'opening');
+  await expect(page.locator('#hero-title')).toBeFocused({ timeout: 8000 });
+  expect(await sheet.boundingBox()).toEqual(settled);
 });
 
 test('the chosen language survives extraction and both cards carry the attendance notices', async ({ page }) => {
@@ -67,7 +58,7 @@ test('the chosen language survives extraction and both cards carry the attendanc
   await page.locator('.seal').click();
   await expect(page.locator('.cover')).toHaveAttribute('data-state', 'opening');
   await expect(root).toHaveAttribute('lang', 'en');
-  await expect(page.locator('#hero-title')).toBeFocused();
+  await expect(page.locator('#hero-title')).toBeFocused({ timeout: 8000 });
   const cards = [page.locator('#invitation'), page.locator('#rsvp')];
   for (const card of cards) {
     await expect(card.getByText('Ladies-only celebration.', { exact: true })).toBeVisible();
@@ -110,8 +101,11 @@ for (const [width, height] of [[320, 568], [375, 812], [390, 844], [430, 932], [
       const open = page.getByRole('button', { name: wedding.cover.action });
       await expect(open).toBeInViewport();
       await expectNoOverflow(page);
-      if (mobile) await page.locator('.seal').tap();
-      else await open.click();
+      const instant = page.locator('.instant-open');
+      await expect(instant).toBeInViewport();
+      await expect(page.locator('.motion-opt-in')).toBeInViewport();
+      if (mobile) await instant.tap();
+      else await instant.click();
       await expect(page.locator('#hero-title')).toBeFocused({ timeout: 1000 });
       await expect(page.locator('.hero-blessing')).toContainText(wedding.blessing.arabic);
       await expect(page.locator('#rsvp button')).toBeDisabled();

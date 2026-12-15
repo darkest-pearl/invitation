@@ -26,7 +26,7 @@ test('navigation reaches every sheet, tracks progress and stops at each end', as
 
   await page.goto('/');
   const open = page.getByRole('button', { name: wedding.cover.action });
-  await open.tap();
+  await page.locator('.instant-open').tap();
   const nav = page.getByRole('navigation');
   const previous = nav.locator('.scene-back');
   const next = nav.locator('.scene-forward');
@@ -69,7 +69,7 @@ test('arrows and horizontal swipes follow reading direction and leave vertical g
   await page.goto('/');
   await page.locator('.language-toggle').tap();
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await page.locator('.seal').tap();
+  await page.locator('.instant-open').tap();
   await expect(page.locator('#hero-title')).toBeFocused();
   await expectScene(page, 'invitation');
   await page.evaluate(async () => { await document.fonts.ready; });
