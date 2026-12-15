@@ -13,6 +13,6 @@ The public sample is Arabic-first with an English switch. It has no event data, 
 ## Phone checks
 
 - On iPhone Safari and Android Chrome, open the protected URL while signed into the authorized account. Check both languages and the placement of the invitation after the flap opens. Check a fresh tab as well as a reload.
-- With reduced motion enabled the seal opens immediately. The separate play button should show the sequence once. Replay from the closing card, then check normal motion with the system preference off.
+- With reduced motion enabled, check that the seal and play button still show all five stages. Use “فتح فوري دون حركة” or “Open without animation” for an immediate opening. Replay from the final card. Append `?diagnostics=1` to the protected URL to see the build, capabilities, phase, duration and fallback reason. Confirm playback on the affected device before approval.
 - Check the venue pin and entrance. Test the proposed WhatsApp recipient and message without pressing Send. Verify the name, decision and adult women count. Check both an acceptance and a decline.
 - Verify zoom, vertical scrolling, horizontal gestures in both languages and VoiceOver or TalkBack navigation.

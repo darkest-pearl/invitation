@@ -1,24 +1,32 @@
-# Bilingual invitation review
+# Protected opening review
 
-[Open the generic preview](https://invitation-stationery-preview.vercel.app/) · [Personalization and phone checks](PERSONALIZATION.md)
+**Release remains blocked until the owner verifies playback on the affected device.** Use the new unique protected URL supplied privately. The public generic sample is an earlier build. Private settings and recordings stay outside Git.
 
-The public sample has five chapters, no personal settings and no active recipient. The private review uses the same bundled JavaScript and CSS. Its settings, screenshots and recordings are outside Git.
+## Why the prior build could appear instant
 
-## Mobile screenshots
+| Previous condition | Previous result | Current behavior |
+| --- | --- | --- |
+| Reduced motion active at seal click | Jumped to open. Only the separate opt-in requested movement. | Seal and play always start the timeline. A separate instant option is available under either preference. |
+| CSS polygon support was missing or reported false | Both seal and play skipped the animation. | A flat hinge and cropped pocket run the full timeline. Missing 3D support also selects this path. |
+| First computed animation duration was missing, zero or unparsable | The layout effect immediately completed the opening. A very short duration could also trigger a premature completion. | CSS animation durations do not drive playback. |
+| Motion preference changed during playback | The media-query listener ended playback on either change. | No preference listener can end the sequence. |
+| Early animation-end event or missing event | The sheet event opened the invitation, or a timeout did so after the parsed duration plus 350 ms. The timeout by itself was not an instant skip at normal duration. | No CSS event or completion timeout. The frame clock ends only after its full duration. |
 
-Both rows were captured from the deployed generic sample in Chromium at 390 × 844 with reduced motion. Each row shows the cover, invitation, countdown, venue, RSVP and closing.
+The earlier tests proved geometry by seeking animations. They could not identify the owner's trigger. The new tests use ordinary clicks, unmodified time and consecutive rendered frames. Only explicit instant activation or an unrecoverable setup or playback error can bypass the sequence. A missing frame API uses timer-driven frames. Hidden tabs do not advance the timeline and a single late frame advances at most 100 ms.
 
-![Arabic and English mobile screens](screenshots/bilingual-sample.jpg)
+## Real-time checks
 
-## Opening and deployment checks
+Source `43446697ebf87377f47c87c1c3f8cf6050920062`. The seal releases at 0–0.7 s, the flap opens at 0.7–1.7 s, the live sheet rises at 1.7–3.2 s, the sleeve drops offscreen at 3.2–4.1 s and the sheet settles by 4.5 s. Navigation appears after landing.
 
-- Source revision `7c03ac90d24f34293670f047a128182b5d2d2edb`. Vercel preview `dpl_7zqcmMYfkMvMDfk2ue38BLXhH91C` serves the public sample. The site has no automatic Git deployment.
-- Compared the live homepage and a new query URL against the staged HTML. Confirmed identical JavaScript and CSS hashes on the public and authenticated versions. The stable alias resolves to the generic deployment. Requests without sign-in to the private HTML and bundles redirected to authentication.
-- With default motion, Chromium and WebKit observed the same sheet throughout the 2.6-second animation. The envelope pocket moved below the viewport before navigation appeared. With reduced motion the seal skips animation. The optional play button shows it once. Unsupported clipping or disabled animations also skip motion.
-- Checked localized copy, RTL gestures, keyboard activation, replay and focus. Checked personalized card clearance at eight viewport sizes from 320 × 568 to 1440 × 900. Confirmed five sections in both languages. The dress code is absent and program and gallery have no approved items.
-- On the protected preview, checked the timer against the expected instant in a different browser timezone. Intercepted Arabic and English WhatsApp acceptance and decline drafts before transmission. Verified the recipient and count including zero for declines. No messages were sent.
-- Passed lint, the production build, 14 unit tests and 34 Playwright tests locally. See the repository README for commands.
+![Generic mobile opening observed in real time](screenshots/opening-realtime.jpg)
 
-## Remaining checks
+- Local lint and build succeeded. 14 unit and 46 browser tests passed. Run `npm run test:e2e -- tests/browser/extraction.spec.js` after the production build to repeat the focused tests.
+- Repeated the 18 opening checks against the authenticated deployment using the same test body and origin-scoped authorization. Verified the build identifier on each page. Both Chromium and WebKit saw five ordered stages, changing card geometry, the same DOM sheet and the pocket fully below the viewport before controls appeared. No animation was paused, sought, accelerated or manually completed.
+- Normal seal to navigation took 4.561 s in Chromium and 4.607 s in WebKit. With reduced motion the times were 4.565 s and 4.617 s. Also tested explicit play, instant opening, clipping and 3D capability failures separately and together, and CSS animations disabled.
+- Compared the protected HTML at the plain URL and a new query string, JavaScript and CSS against the staged files by SHA-256. Unauthenticated requests redirected to sign-in.
 
-Check both languages on physical phones, including screen readers, venue entrance, WhatsApp handoff and recipient. There is no database or administration dashboard. No personalized public release without owner approval.
+## Owner device check
+
+Append `?diagnostics=1` to the new protected link. Confirm the build starts with `4344669`. Tap the normal wax seal and watch for seal, flap, lift, exit, settle and open. The readout contains only build, motion preference, capabilities, timing and fallback status. It does not send telemetry. If the problem recurs, report only the panel text and browser/device. The mode can be turned off by removing the query parameter.
+
+[Personalization and phone checks](PERSONALIZATION.md)
