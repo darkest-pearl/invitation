@@ -1,6 +1,6 @@
 # Protected opening review
 
-**Release remains blocked until the owner verifies playback on the affected device.** Use the new unique protected URL supplied privately. The public generic sample is an earlier build. Private settings and recordings stay outside Git.
+**The owner confirmed full seal playback on the affected device. Production still requires separate approval.** Use the new unique protected URL supplied privately. The public generic sample is an earlier build. Private settings and recordings stay outside Git.
 
 ## Why the prior build could appear instant
 
@@ -15,6 +15,8 @@
 The earlier tests proved geometry by seeking animations. They could not identify the owner's trigger. The new tests use ordinary clicks, unmodified time and consecutive rendered frames. Only explicit instant activation or an unrecoverable setup or playback error can bypass the sequence. A missing frame API uses timer-driven frames. Hidden tabs do not advance the timeline and a single late frame advances at most 100 ms.
 
 ## Real-time checks
+
+The observer reports click-to-open wall time, the longest frame gap and the sum of frame intervals capped at 100 ms each. This separates an overly fast or slow sequence from a stalled browser. Tests require 4.35–5.0 seconds of delivered frames and at least 4.45 seconds of wall time. The 12-second observation limit is a failure guard for CI stalls, never a target duration.
 
 Source `43446697ebf87377f47c87c1c3f8cf6050920062`. The seal releases at 0–0.7 s, the flap opens at 0.7–1.7 s, the live sheet rises at 1.7–3.2 s, the sleeve drops offscreen at 3.2–4.1 s and the sheet settles by 4.5 s. Navigation appears after landing.
 

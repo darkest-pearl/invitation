@@ -17,13 +17,13 @@ async function observeOpening(page, trigger) {
       button.addEventListener('click', () => {
         const start = performance.now();
         const frames = [];
-        function sample() {
+        function sample(frameTime) {
           const elapsed = performance.now() - start;
           const { phase, step, renderer } = main.dataset;
           const { top, width } = sheet.getBoundingClientRect();
           const style = getComputedStyle(sheet);
           frames.push({
-            elapsed, phase, step, renderer, top, width,
+            elapsed, frameTime, phase, step, renderer, top, width,
             sealTop: seal.getBoundingClientRect().top,
             flapHeight: flap.getBoundingClientRect().height,
             pocketTop: pocket.getBoundingClientRect().top,
@@ -32,7 +32,7 @@ async function observeOpening(page, trigger) {
             inert: Boolean(sheet.closest('[inert]')),
             navigation: Boolean(document.querySelector('.scene-navigation')),
           });
-          if (phase === 'open' || elapsed > 8000) resolve(frames);
+          if (phase === 'open' || elapsed > 12000) resolve(frames);
           else requestAnimationFrame(sample);
         }
         requestAnimationFrame(sample);
@@ -75,10 +75,17 @@ for (const scenario of cases) {
     const opening = frames.slice(0, -1);
     const phases = [...new Set(opening.map(frame => frame.step))];
     const elapsed = Math.round(end.elapsed);
-    console.log(scenario.name, { elapsed, observations: opening.length, phases });
+    // Preserve wall time and independently measure delivered frame time.
+    // The app deliberately advances by at most 100 ms after a browser stall.
+    const gaps = opening.map((frame, i) => frames[i + 1].frameTime - frame.frameTime);
+    const active = Math.round(gaps.reduce((sum, gap) => sum + Math.min(gap, 100), 0));
+    const maxGap = Math.round(Math.max(...gaps));
+    console.log(scenario.name, { elapsed, active, maxGap, observations: opening.length, phases });
     expect(end.phase).toBe('open');
     expect(elapsed).toBeGreaterThanOrEqual(4450);
-    expect(elapsed).toBeLessThan(6500);
+    expect(elapsed).toBeLessThan(12000);
+    expect(active).toBeGreaterThanOrEqual(4350);
+    expect(active).toBeLessThan(5000);
     expect(opening.length).toBeGreaterThan(30);
     expect(phases).toEqual(['seal', 'flap', 'lift', 'exit', 'settle']);
     expect(opening.every(frame => frame.phase === 'opening' && frame.inert && !frame.navigation)).toBe(true);
