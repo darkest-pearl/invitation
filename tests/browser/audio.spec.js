@@ -49,8 +49,10 @@ test('the seal starts one live soundtrack that survives scene changes, language 
   await expect(page.locator('main')).toHaveAttribute('data-phase', 'open', { timeout: 12000 });
   const start = await audio.evaluate(el => el.currentTime);
   expect(start).toBeGreaterThan(0);
-  const levels = await page.evaluate(() => window.volumes);
-  if (levels.length && levels.at(-1) !== 1) {
+  if (await audio.evaluate(el => el.volume !== 1)) {
+    await expect.poll(() => audio.evaluate(el => el.volume)).toBeCloseTo(.3, 2);
+    const levels = await page.evaluate(() => window.volumes);
+    console.log('Volume changes', levels.length, 'first and last', levels[0], levels.at(-1));
     expect(levels.some(value => value > 0 && value < .29)).toBe(true);
     expect(levels.at(-1)).toBeCloseTo(.3, 2);
   }

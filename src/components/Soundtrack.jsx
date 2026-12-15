@@ -50,9 +50,13 @@ function Player({ ref, config, locale }) {
       setSound('on');
       Promise.resolve(pending).then(() => {
         if (!canFade || audio !== audioRef.current) return;
-        const start = performance.now();
+        let last = performance.now();
+        let elapsed = 0;
         function rise(now) {
-          const progress = Math.min(1, Math.max(0, (now - start) / config.fadeInMs));
+          // A delayed first frame must not jump straight to the final volume.
+          elapsed += Math.max(0, Math.min(100, now - last));
+          last = now;
+          const progress = Math.min(1, elapsed / config.fadeInMs);
           setVolume(audio, volume * progress * (2 - progress));
           if (progress < 1) frame.current = requestAnimationFrame(rise);
         }
