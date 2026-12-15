@@ -1,4 +1,16 @@
+/* The cover and the live sheet share this one stacking context. */
+main:not([data-phase="open"]) {
+  position: relative;
+  isolation: isolate;
+  height: 100dvh;
+  overflow: clip;
+}
+
+main[data-phase="closed"] .hero-scene { visibility: hidden; }
+
 .cover {
+  position: absolute;
+  inset: 0 0 auto;
   --letter-width: min(87vw, 72svh, 620px);
   --letter-gap: clamp(24px, 4.5svh, 48px);
   display: flex;
@@ -9,7 +21,6 @@
   min-block-size: 100vh;
   min-block-size: 100svh;
   padding-block: 1.25rem;
-  overflow: hidden;
   text-align: center;
   color: var(--ink);
 }
@@ -32,9 +43,12 @@
   margin-block-start: calc(var(--letter-width) * .018);
 }
 
+.envelope-wrap { inline-size: var(--letter-width); }
+
 .envelope {
-  display: block;
-  inline-size: var(--letter-width);
+  position: absolute;
+  inset: 0;
+  z-index: 5;
   color: inherit;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -59,12 +73,12 @@
 .envelope-paper {
   position: relative;
   display: block;
-  isolation: isolate;
   aspect-ratio: 1570 / 918;
 }
 
 .envelope-paper::before,
 .envelope-pocket,
+.envelope-pocket::before,
 .envelope-flap,
 .envelope-flap::before {
   content: '';
@@ -73,39 +87,28 @@
 }
 
 .envelope-paper::before {
-  background: var(--ink);
+  background: linear-gradient(#1c1319ab, #080508f7 80%),
+    var(--lace) center top / 215% auto, var(--ink);
   box-shadow: 0 2px 4px #1f100983, 0 12px 17px -5px #39200fc9, 0 21px 40px -8px #492c1770;
 }
 
 /* One shared image keeps the embroidery continuous along the hinge. */
-.envelope-pocket,
+.envelope-paper { --lace: url('/assets/stationery/envelope.webp'); }
+.envelope-pocket::before,
 .envelope-flap::before {
-  background: url('/assets/stationery/envelope.webp') center / 100% 100%;
+  background: var(--lace) center / 100% 100%;
 }
 
 @media (max-width: 540px) {
-  .envelope-pocket, .envelope-flap::before {
-    background-image: url('/assets/stationery/envelope-mobile.webp');
-  }
+  .envelope-paper { --lace: url('/assets/stationery/envelope-mobile.webp'); }
 }
 
-.envelope-flap { z-index: 0; }
+.envelope-pocket { z-index: 3; }
+.envelope-flap { z-index: 4; }
 
 .envelope-flap::before {
   clip-path: polygon(0 0, 100% 0, 99% 11.6%, 50% 78.9%, 1% 11.6%);
   transform-origin: center top;
-}
-
-.envelope-insert {
-  position: absolute;
-  inset: 5%;
-  display: grid;
-  place-items: center;
-  background: var(--ivory) url('/assets/ornaments/wreath.svg') center / auto 65% no-repeat;
-  outline: 1px solid var(--gold);
-  outline-offset: calc(var(--letter-width) * -.02);
-  color: var(--gold);
-  box-shadow: 0 4px 18px #2414085e;
 }
 
 .seal {
@@ -147,65 +150,66 @@
   .cover[data-state="closed"] .envelope:hover .seal { scale: 1.045; }
 }
 
-/* The sleeve drops away while the insert travels independently. */
+/* The front pocket sits above the invitation. Only the flap crosses it,
+   at the instant its hinged edge is facing the viewer. */
 .cover[data-state="opening"] .cover-heading,
 .cover[data-state="opening"] .cover-hint {
-  animation: envelope-exit .35s ease both;
+  animation: cover-retire .46s ease both;
 }
 
 .cover[data-state="opening"] .seal {
-  animation: seal-release .48s ease-in both;
+  animation: seal-release .52s cubic-bezier(.3, 0, .55, 1) both;
 }
 
 .cover[data-state="opening"] .envelope {
-  animation: envelope-exit .28s 1.82s ease-in forwards;
   cursor: default;
+  outline: none;
 }
 
 .cover[data-state="opening"] .envelope-pocket {
-  clip-path: polygon(0 0, 1% 11.6%, 50% 78.9%, 99% 11.6%, 100% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 -2px 3px #140c0c59);
+}
+
+.cover[data-state="opening"] .envelope-pocket::before {
+  clip-path: polygon(0 0, 1% 11.4%, 50% 78.6%, 99% 11.4%, 100% 0, 100% 100%, 0 100%);
 }
 
 .cover[data-state="opening"] .envelope-flap::before {
-  animation: flap-lift .8s .32s ease-in-out both;
+  animation: flap-lift .84s .34s ease-in-out both;
 }
 
 .cover[data-state="opening"] .envelope-paper::before,
 .cover[data-state="opening"] .envelope-pocket,
 .cover[data-state="opening"] .envelope-flap {
-  animation: sleeve-drop 1.6s .4s both;
-}
-
-.cover[data-state="opening"] .envelope-insert {
-  animation: insert-rise 1.15s .95s ease-in-out both;
+  animation: sleeve-drop 1.2s 1.08s cubic-bezier(.52, 0, .66, 1) both;
 }
 
 .cover[data-state="opening"] .envelope-flap {
-  /* At 90 degrees the flap passes behind the insert. */
-  transition: z-index 0s .72s;
-  z-index: -1;
+  animation-name: sleeve-drop, pass-hinge;
+  animation-duration: 1.2s, .76s;
+  animation-delay: 1.08s, 0s;
+  animation-timing-function: cubic-bezier(.52, 0, .66, 1), step-end;
 }
 
 @keyframes seal-release {
-  40% { transform: translate(-50%, -57%) scale(1.1) rotate(-9deg); }
-  to { transform: translate(-45%, -90%) scale(1.2) rotate(-15deg); opacity: 0; }
+  45% { transform: translate(-50%, -56%) scale(1.085) rotate(-6deg); opacity: 1; }
+  to { transform: translate(-47%, -87%) scale(1.16) rotate(-13deg); opacity: 0; }
+}
+
+@keyframes pass-hinge {
+  from { z-index: 4; }
+  to { z-index: 1; }
 }
 
 @keyframes flap-lift {
-  to { transform: perspective(1200px) rotateX(180deg); }
+  from { transform: perspective(1250px) rotateX(0deg); }
+  to { transform: perspective(1250px) rotateX(177deg); }
 }
 
 @keyframes sleeve-drop {
-  42% { transform: translateY(16%); }
-  65% { opacity: 1; }
-  to { transform: translateY(135%); opacity: 0; }
+  to { transform: translateY(calc(100dvh + 30%)); }
 }
 
-@keyframes insert-rise {
-  48% { transform: translateY(-46%); }
-  to { transform: translateY(-12%) scale(1.15); }
-}
-
-@keyframes envelope-exit {
+@keyframes cover-retire {
   to { opacity: 0; }
 }

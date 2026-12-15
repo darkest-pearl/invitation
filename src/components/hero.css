@@ -137,9 +137,39 @@
   .hero-crest { width: 29cqi; font-size: 10cqi; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero-sheet { animation: settle-paper .56s cubic-bezier(.2,.7,.2,1); }
-  @keyframes settle-paper {
-    from { opacity: .28; transform: translateY(2svh) scale(.97); }
+main[data-phase="opening"] .hero-sheet {
+  z-index: 2;
+  animation: extract-letter 2.6s both, lift-letter 2.6s both;
+}
+
+/* Hold through the hinge turn, lift clear of the pocket, then ease down
+   to the sheet's native, untransformed layout. No crossfade or duplicate. */
+@keyframes extract-letter {
+  0%, 43% {
+    transform: scale(var(--inside-scale));
+    animation-timing-function: cubic-bezier(.38, 0, .26, 1);
   }
+  100% { transform: scale(1); }
+}
+
+@keyframes lift-letter {
+  0%, 39% {
+    translate: 0 var(--inside-y);
+    animation-timing-function: cubic-bezier(.44, 0, .3, 1);
+  }
+  65% {
+    translate: 0 min(-4svh, calc(.34 * var(--inside-y) - 4svh));
+    animation-timing-function: cubic-bezier(.32, 0, .18, 1);
+  }
+  100% { translate: 0 0; }
+}
+
+main:not([data-phase="open"]) .hero-discover { opacity: 0; }
+main[data-phase="open"] :is(.hero-discover, .scene-navigation) {
+  animation: reveal-navigation .24s ease-out both;
+}
+
+@keyframes reveal-navigation {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

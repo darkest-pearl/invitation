@@ -1,7 +1,7 @@
 import { eventTime } from '../lib/wedding.js';
 import './hero.css';
 
-export default function InvitationHero({ wedding, headingRef }) {
+export default function InvitationHero({ wedding, headingRef, sheetRef, opened, onSettled }) {
   const { blessing, couple, eventStart, timezone, locale, hero, venue } = wedding;
   const instant = eventTime(eventStart, timezone);
   const date = instant === null ? null : new Intl.DateTimeFormat(locale, {
@@ -9,8 +9,14 @@ export default function InvitationHero({ wedding, headingRef }) {
   }).format(instant);
 
   return (
-    <section className="hero-scene" id="invitation" aria-labelledby="hero-title">
-      <div className="stationery hero-sheet">
+    <section className="hero-scene" id="invitation" aria-labelledby="hero-title" inert={!opened}>
+      <div
+        ref={sheetRef}
+        className="stationery hero-sheet"
+        onAnimationEnd={event => {
+          if (event.target === event.currentTarget && event.animationName === 'extract-letter') onSettled();
+        }}
+      >
         <div className="hero-frame" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="hero-letter">
           <div className="hero-crest" aria-hidden="true" dir="ltr">

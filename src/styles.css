@@ -16,6 +16,8 @@
   font-family: Georgia, 'Times New Roman', serif;
   font-synthesis: none;
   scroll-behavior: smooth;
+  /* Keep the paper centred when the remaining chapters add a scrollbar. */
+  scrollbar-gutter: stable;
 }
 
 /* A separate fixed layer keeps iOS from scaling a background to the document. */
