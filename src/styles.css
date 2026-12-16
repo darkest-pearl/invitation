@@ -10,11 +10,11 @@
   --champagne: #d9c8ac;
   --script: 'Pinyon Script', 'Segoe Script', cursive;
   --serif: 'Cormorant Garamond', Georgia, serif;
+  --nav-space: calc(5rem + env(safe-area-inset-bottom, 0px));
   color: var(--ink);
   background: var(--ivory);
   font-family: Georgia, 'Times New Roman', serif;
   font-synthesis: none;
-  scroll-behavior: smooth;
 }
 
 /* A separate fixed layer keeps iOS from scaling a background to the document. */
@@ -49,7 +49,7 @@ button:disabled { cursor: not-allowed; }
   outline: 3px solid var(--wine);
   outline-offset: 5px;
 }
-h1:focus { outline: none; }
+:is(h1, h2):focus { outline: none; }
 
 .stationery {
   position: relative;
@@ -59,10 +59,88 @@ h1:focus { outline: none; }
     0 2px 3px #472b1544, 0 12px 22px -5px #492c1766;
 }
 
+main[data-motion="instant"] *,
+main[data-motion="instant"] *::before,
+main[data-motion="instant"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  :root, main *, main *::before,
+  main *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+:root { --arabic: 'Amiri', 'Traditional Arabic', 'Times New Roman', serif; }
+.language-toggle {
+  z-index: 6;
+  color: var(--wine);
+  min-height: 44px;
+  font: 600 1.05rem var(--serif);
+  padding-inline: .95rem;
+  border: 1px solid #a1804680;
+  background: #faf5ecf0;
+  border-radius: 2rem;
+  box-shadow: 0 2px 7px #482b1017;
+}
+.language-toggle {
+  position: fixed;
+  top: max(.75rem, env(safe-area-inset-top));
+  right: max(.85rem, env(safe-area-inset-right));
+}
+.language-toggle:lang(ar) { font: 400 1.2rem var(--arabic); }
+.language-toggle:disabled { visibility: hidden; }
+.opening-diagnostics {
+  position: fixed;
+  z-index: 10;
+  top: max(3px, env(safe-area-inset-top));
+  left: .25rem;
+  max-width: min(26rem, calc(100vw - 6.75rem));
+  background: #191612ed;
+  padding: .4rem;
+  color: white;
+  overflow-wrap: anywhere;
+  font: 11px/1.3 monospace;
+  pointer-events: none;
+}
+.attendance {
+  text-align: center;
+  text-transform: none;
+  font: 600 max(1rem, 4.3cqi)/1.25 var(--serif);
+  letter-spacing: normal;
+  color: var(--wine);
+}
+.attendance p + p { font: italic max(.81rem, 3.2cqi)/1.45 Georgia, serif; margin-top: .25em; }
+.attendance:lang(ar), .attendance:lang(ar) p + p { font: 400 max(1.16rem, 5.6cqi)/1.32 var(--arabic); }
+.attendance:lang(ar) p + p { margin-top: 0; font-size: .94em; }
+@media (max-width: 740px) {
+  main[data-phase="open"] .language-toggle {
+    top: auto;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    right: max(6px, calc(50vw - 168px));
+    padding-inline: .6rem;
+    font-size: .95rem;
+  }
+  main[data-phase="open"] .language-toggle:lang(ar) { font-size: 1.08rem; }
+  main .scene-navigation { margin-left: max(6px, calc(50vw - 168px)); margin-right: auto; }
+  main .scene-progress button { inline-size: clamp(21px, 6.8vw, 30px); }
+  main .scene-progress button:nth-last-child(n+6),
+  main .scene-progress button:nth-last-child(n+6) ~ button { inline-size: clamp(17px, 5.9vw, 26px); }
+  main:has(.sound-toggle) .scene-navigation {
+    margin-left: max(56px, calc(50vw - 136px), calc(env(safe-area-inset-left) + 50px));
+  }
+  main[data-phase="open"]:has(.sound-toggle) .language-toggle {
+    right: max(6px, calc(50vw - 190px), env(safe-area-inset-right));
+  }
+  main:has(.sound-toggle) .scene-progress button {
+    inline-size: clamp(16px, calc(20vw - 46px), 30px);
+  }
+  main:has(.sound-toggle) .scene-progress:has(:nth-child(6)) button {
+    inline-size: clamp(12px, calc(14vw - 32px), 21px);
   }
 }

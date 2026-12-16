@@ -1,11 +1,22 @@
+import { eventTime } from '../lib/wedding.js';
+import Attendance from './Attendance.jsx';
 import './hero.css';
 
-export default function InvitationHero({ wedding, headingRef }) {
-  const { blessing, couple, displayDate, displayTime, hero, venue } = wedding;
+export default function InvitationHero({ wedding, headingRef, sheetRef, active, discover }) {
+  const { blessing, couple, eventStart, timezone, locale, hero, venue } = wedding;
+  const instant = eventTime(eventStart, timezone);
+  const end = eventTime(wedding.eventEnd, timezone);
+  const language = locale === 'ar' ? 'ar-EG' : 'en-US';
+  const date = instant === null ? null : new Intl.DateTimeFormat(language, {
+    timeZone: timezone, dateStyle: 'full',
+  }).format(instant);
+  const clock = date && new Intl.DateTimeFormat(language, {
+    timeZone: timezone, timeStyle: 'short', hour12: true,
+  });
 
   return (
-    <section className="hero-scene" id="invitation" aria-labelledby="hero-title">
-      <div className="stationery hero-sheet">
+    <section className="hero-scene" id="invitation" aria-labelledby="hero-title" inert={!active}>
+      <div ref={sheetRef} className="stationery hero-sheet">
         <div className="hero-frame" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="hero-letter">
           <div className="hero-crest" aria-hidden="true" dir="ltr">
@@ -16,22 +27,30 @@ export default function InvitationHero({ wedding, headingRef }) {
           {(blessing?.arabic || blessing?.english) && (
             <div className="hero-blessing">
               {blessing.arabic && <p lang="ar" dir="rtl">{blessing.arabic}</p>}
-              {blessing.english && <p lang="en" dir="ltr">{blessing.english}</p>}
+              {locale === 'en' && blessing.english && <p lang="en" dir="ltr">{blessing.english}</p>}
             </div>
           )}
 
           <p>{hero.intro}</p>
-          <h1 ref={headingRef} tabIndex={-1} id="hero-title">
-            <bdi>{couple.groom}</bdi> <span>&amp;</span> <bdi>{couple.bride}</bdi>
+          <h1 ref={headingRef} tabIndex={-1} id="hero-title" className="couple-names">
+            <bdi>{couple.bride}</bdi> <span>{couple.and}</span> <bdi>{couple.groom}</bdi>
           </h1>
-          <p>{hero.request} {hero.occasion}</p>
+          <p>{hero.request}</p>
 
           <div className="hero-divider" aria-hidden="true" />
           <div className="hero-details">
-            <p>{displayDate ? <>{displayDate} · {displayTime || hero.timePending}</> : hero.datePending}</p>
+            {date ? (
+              <p>
+                <time dateTime={eventStart}>{date}<br />{clock.format(instant)}</time>
+                {end !== null && end > instant && (
+                  <> {hero.until} <time dateTime={wedding.eventEnd}>{clock.format(end)}</time></>
+                )} {hero.zone}
+              </p>
+            ) : <p>{hero.datePending}</p>}
             <p>{venue.name || hero.venuePending}</p>
           </div>
-          <a className="hero-discover" href="#countdown">{hero.discover}</a>
+          <Attendance notices={wedding.notices} />
+          <a className="hero-discover" href="#countdown" onClick={event => { event.preventDefault(); discover(); }}>{hero.discover}</a>
         </div>
       </div>
     </section>

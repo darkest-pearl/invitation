@@ -1,8 +1,8 @@
 # Wedding invitation
 
-This first milestone covers the black lace envelope and the invitation card. Both use placeholder content. The remaining sections are a scrollable preview. RSVP is disabled and there is no backend.
+Arabic opens by default. Switch to English from the cover or the invitation. Tap the seal or the play button and the real card rises from the lace envelope, then guests can swipe, use arrow keys or jump between five scenes. The public build uses generic copy and disables replies.
 
-[Mobile cover](docs/screenshots/cover-390.jpg) · [Opening](docs/screenshots/opening-390.jpg) · [Invitation](docs/screenshots/hero-390.jpg) · [Desktop](docs/screenshots/cover-1440.jpg)
+[Earlier public sample](https://invitation-stationery-preview.vercel.app/) · [All screenshots and QA results](docs/REVIEW.md) · [Personalization checklist](docs/PERSONALIZATION.md)
 
 ## Local setup
 
@@ -27,15 +27,27 @@ On Linux CI, install Playwright with `--with-deps`. Browser tests start the prod
 
 ## Project structure
 
-- Edit public wedding content only in [src/wedding.config.js](src/wedding.config.js). Supply two initials separately. A null blessing hides both lines. Use an explicit UTC offset in any future event start and verify the event timezone. The English preview includes the starter Arabic blessing for review. Language and direction are explicit.
-- [App](src/App.jsx) switches between the cover and the invitation and restores focus on replay. [Envelope](src/components/Envelope.jsx) owns the opening animation, blocks double activation and bypasses movement when reduced motion is requested. CSS handles the seal, hinge and insert. A timeout guards against missing animation events.
-- [InvitationHero](src/components/InvitationHero.jsx) renders real text. [Details](src/components/Details.jsx) keeps the other sections accessible by scrolling. Gallery items use local `src` and `alt` with optional `thumbnail` and `caption`. Keep the public gallery empty until approved assets are available.
+- [The central configuration](src/wedding.config.js) supplies both languages, names, times, venue and RSVP settings. The public defaults contain no event data. Keep personalized overrides outside this repository.
+- [App](src/App.jsx) owns the opening and restores focus on replay. The normal seal and play button run the same 4.5-second opening with either motion preference. A separate control opens instantly. See [the timeline](src/lib/opening.js) and [device diagnostics](docs/REVIEW.md).
+- [InvitationHero](src/components/InvitationHero.jsx) renders real text. [Details](src/components/Details.jsx) keeps all scenes mounted. [Navigation](src/components/SceneNavigation.jsx) moves or fades two cards together and keeps long cards vertically scrollable. Horizontal movement mirrors in Arabic. The wax seal and Play animation both opt into the full opening and all transitions. Open without animation skips both under either system preference. The choice survives language changes, mute and a return to the cover until another opening choice is made. Gallery items use local `src` and `alt` with optional `thumbnail` and `caption`. Keep the public gallery empty until approved assets are available.
+- [Silk at Dusk](docs/SOUNDTRACK.md) is the optional original soundtrack. Only the protected review enables music. Tap the circular speaker to mute before opening or during playback.
 - [Global CSS](src/styles.css) defines the palette, typography, paper and responsive backdrop. Component styles live beside each component. See [asset provenance](public/assets/README.md).
+
+## Chapter transitions
+
+Adjust `transitions` in [the central configuration](src/wedding.config.js), or supply individual chapter overrides in the private settings. Each entry accepts `type` and `durationMs`. A return trip uses the same style in reverse. Jumps between nonadjacent chapters use the later chapter's settings in both directions.
+
+| Chapter | Type | Duration | Effect |
+| --- | --- | ---: | --- |
+| countdown | vertical | 1450 ms | The invitation lifts and the countdown rises from below. |
+| location | crossfade | 1500 ms | The incoming paper scales from 96.5% to full size. |
+| rsvp | horizontal | 1300 ms | The sheets travel together in reading order. |
+| closing | dissolve | 1750 ms | The reply fades back to silk before the signature appears. |
 
 ## Boundaries
 
 The repository is public. Keep guest data, private photos, credentials and unapproved event details out of Git and client bundles. The robots meta tag requests no indexing and provides no access control.
 
-The RSVP fieldset is unconditionally disabled. Client validation is only a preview. The future invitation-scoped server endpoint, private admin, database policies and required security tests are described in [the implementation brief](docs/CODEX_IMPLEMENTATION.md). Obtain approval before enabling submissions or deploying.
+Attendance is assumed. Only a guest who cannot attend needs to respond. The single decline button opens a localized WhatsApp apology when the recipient is enabled and valid. The guest sends it from WhatsApp. No database, administration tools or server-side submission are used. Never put a real recipient into a public preview.
 
-Next, refine the remaining scenes, add visible progress and previous/next controls while preserving native scrolling, and verify gestures and screen-reader behavior on real devices.
+Before distribution, personalize the invitation with approved content, verify gestures and screen-reader behavior on real devices and obtain final owner approval.

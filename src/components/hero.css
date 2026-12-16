@@ -2,13 +2,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-block-size: 100svh;
-  padding: clamp(1rem, 4svh, 3rem) 4vw;
+  min-block-size: 100dvh;
+  padding: max(1rem, 2.5svh) 4vw var(--nav-space);
 }
 
 .hero-sheet {
   container-type: inline-size;
-  inline-size: min(100%, clamp(23rem, 60svh, 35rem));
+  inline-size: min(100%, clamp(21rem, calc(66svh - 5rem), 35rem));
 }
 
 /* Measure the engraving and type against the width of the paper. */
@@ -36,8 +36,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 3cqi;
-  padding: 8cqi 7.5cqi 9cqi;
+  gap: 1.65cqi;
+  padding: 7cqi 7.5cqi 8cqi;
   min-block-size: max(148cqi, min(74svh, 43rem));
   font: 600 max(.7rem, 2.84cqi)/1.7 var(--serif);
   text-transform: uppercase;
@@ -50,11 +50,11 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  inline-size: 33cqi;
+  inline-size: 28cqi;
   aspect-ratio: 1.15;
   background: url('/assets/ornaments/wreath.svg') center / contain no-repeat;
   color: var(--gold);
-  font: 400 12cqi/1 var(--script);
+  font: 400 10cqi/1 var(--script);
   letter-spacing: normal;
   text-shadow: 0 1px white;
 }
@@ -63,13 +63,13 @@
 .hero-crest span:last-child { transform: translate(-20%, 20%); }
 
 .hero-blessing {
-  margin-block-start: -3cqi;
+  margin-block-start: -1cqi;
   text-transform: none;
   letter-spacing: normal;
 }
 
 .hero-blessing [lang="ar"] {
-  font: 400 max(1.55rem, 7.5cqi)/1.45 "Traditional Arabic", "Times New Roman", serif;
+  font: 400 max(1.35rem, 6cqi)/1.45 var(--arabic);
 }
 
 .hero-blessing [lang="en"] {
@@ -87,7 +87,7 @@
 .hero-letter h1 span { font: italic .63em Georgia, serif; }
 
 .hero-letter:lang(ar) {
-  font-family: "Traditional Arabic", "Times New Roman", serif;
+  font-family: var(--arabic);
   font-size: max(1.1rem, 4cqi);
   letter-spacing: normal;
 }
@@ -114,7 +114,7 @@
   display: grid;
   place-items: center;
   gap: 1cqi;
-  margin-block-start: 3cqi;
+  margin-block-start: 0;
   max-inline-size: 63cqi;
   min-block-size: 44px;
   color: inherit;
@@ -132,9 +132,62 @@
 
 .hero-discover:hover { color: var(--wine); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero-sheet { animation: settle-paper .56s cubic-bezier(.2,.7,.2,1); }
-  @keyframes settle-paper {
-    from { opacity: .28; transform: translateY(2svh) scale(.97); }
-  }
+@media (max-height: 680px) {
+  .hero-letter { gap: 1cqi; padding-block: 6cqi 8cqi; min-height: 140cqi; }
+  .hero-crest { width: 29cqi; font-size: 10cqi; }
+}
+
+main[data-phase="opening"] .hero-sheet {
+  z-index: 2;
+  will-change: transform;
+}
+
+main:not([data-phase="open"]) .hero-discover { opacity: 0; }
+main[data-phase="open"] :is(.hero-discover, .scene-navigation) {
+  animation: reveal-navigation .24s ease-out both;
+}
+
+@keyframes reveal-navigation {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.hero-letter:lang(ar) { font-size: max(1.08rem, 4.95cqi); line-height: 1.42; font-weight: 400; }
+.hero-letter:lang(ar) h1 { font: 400 11.6cqi/1.45 var(--arabic); word-spacing: 0; }
+.hero-letter:lang(ar) h1 span { font: inherit; font-size: .7em; }
+.hero-details { letter-spacing: .05em; }
+.hero-details:lang(ar) { letter-spacing: normal; }
+.hero-details p + p { margin-block-start: .6cqi; }
+.hero-discover:lang(ar) { font-size: max(1rem, 4.3cqi); }
+.hero-letter .couple-names, #closing .sheet .couple-names {
+  display: grid;
+  justify-items: center;
+  font-size: 8.05cqi;
+  line-height: 1.19;
+  max-width: 100%;
+}
+.hero-letter:lang(ar) .couple-names, #closing:lang(ar) .sheet .couple-names {
+  font-size: 9.8cqi;
+  line-height: 1.32;
+}
+.hero-letter .couple-names span, #closing .sheet .couple-names span {
+  font-size: .59em;
+  line-height: .97;
+  color: #84652e;
+}
+.hero-letter:lang(ar) .couple-names span, #closing:lang(ar) .sheet .couple-names span {
+  line-height: .73;
+}
+.hero-letter:has(time) { gap: 1.2cqi; }
+.hero-letter:has(time) .hero-crest { width: 24cqi; font-size: 8.4cqi; }
+@media (max-height: 680px) {
+  .hero-letter { min-height: 134cqi; }
+  .hero-crest { width: 24cqi; font-size: 8cqi; }
+  .hero-letter h1 { font-size: 12cqi; }
+  .hero-letter:lang(ar) { font-size: 1rem; }
+  .hero-letter:lang(en) { line-height: 1.38; letter-spacing: .035em; }
+  .hero-letter:lang(en) .hero-crest { width: 21cqi; font-size: 7.4cqi; }
+  .hero-letter:lang(en) .hero-blessing p { line-height: 1.28; }
+  .hero-letter:lang(en) .attendance p + p { line-height: 1.26; }
+  .hero-letter:lang(en) .hero-discover { line-height: 1.15; }
 }

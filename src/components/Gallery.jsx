@@ -6,8 +6,56 @@ function localImage(path) {
   return typeof path === 'string' && /^(?!\/\/)[\w./-]+\.(?:avif|webp|jpe?g|png)$/i.test(path);
 }
 
-export default function Gallery({ photos, emptyMessage }) {
-  const images = photos.filter(photo => localImage(photo.src));
+function sourceSet(variants, extension) {
+  if (!Array.isArray(variants)) return '';
+  return variants
+    .filter(item => localImage(item?.src) && item.src.toLowerCase().endsWith(extension)
+      && Number.isSafeInteger(item.width) && item.width > 0)
+    .map(({ src, width }) => `${src} ${width}w`)
+    .join(', ');
+}
+
+function GalleryImage({ photo, missing, thumbnail = false }) {
+  const [fallback, setFallback] = useState(false);
+  const [status, setStatus] = useState('loading');
+  const src = thumbnail && localImage(photo.thumbnail) ? photo.thumbnail : photo.src;
+  const variants = thumbnail ? photo.thumbnailVariants : photo.variants;
+  const sizes = thumbnail ? '(min-width: 600px) 230px, 39vw' : '100vw';
+
+  function handleError(event) {
+    // A browser that supports AVIF can still fail to decode a specific asset.
+    const { currentSrc, src: defaultSrc } = event.currentTarget;
+    if (!fallback && currentSrc && currentSrc !== defaultSrc) setFallback(true);
+    else setStatus('failed');
+  }
+
+  if (status === 'failed') {
+    return <span className="gallery-error">{missing}</span>;
+  }
+
+  return (
+    <picture className="gallery-photo" key={String(fallback)}>
+      {!fallback && ['avif', 'webp'].map(format => {
+        const srcSet = sourceSet(variants, '.' + format);
+        return srcSet && <source key={format} type={'image/' + format} srcSet={srcSet} sizes={sizes} />;
+      })}
+      <img
+        src={src}
+        alt={photo.alt}
+        loading="lazy"
+        decoding="async"
+        aria-busy={status === 'loading'}
+        onLoad={() => setStatus('ready')}
+        onError={handleError}
+      />
+    </picture>
+  );
+}
+
+export default function Gallery({ photos = [], labels, emptyMessage }) {
+  const images = photos.filter(photo =>
+    localImage(photo?.src) && typeof photo.alt === 'string' && photo.alt.trim()
+  );
   const [index, setIndex] = useState(null);
   const dialog = useRef(null);
   const opener = useRef(null);
@@ -23,7 +71,7 @@ export default function Gallery({ photos, emptyMessage }) {
   function close() {
     start.current = null;
     setIndex(null);
-    opener.current?.focus();
+    opener.current?.focus({ preventScroll: true });
   }
 
   function move(step) {
@@ -35,6 +83,7 @@ export default function Gallery({ photos, emptyMessage }) {
   }
 
   function onKeyDown(event) {
+    event.stopPropagation();
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     event.preventDefault();
     navigate(event.key === 'ArrowRight' ? 1 : -1);
@@ -59,31 +108,28 @@ export default function Gallery({ photos, emptyMessage }) {
           <button
             type="button"
             key={photo.src}
-            aria-label={`Open photo ${i + 1}: ${photo.alt}`}
+            aria-label={`${labels.photo} ${i + 1}: ${photo.alt}`}
             aria-haspopup="dialog"
             onClick={event => {
               opener.current = event.currentTarget;
               setIndex(i);
             }}
           >
-            <img
-              src={localImage(photo.thumbnail) ? photo.thumbnail : photo.src}
-              alt={photo.alt}
-              loading="lazy"
-              decoding="async"
-            />
+            <GalleryImage missing={labels.missing} photo={photo} thumbnail />
           </button>
         ))}
       </div>
       <dialog
         ref={dialog}
         className="gallery-viewer"
-        aria-label="Photo gallery"
+        aria-label={labels.album}
         onClose={close}
         onKeyDown={onKeyDown}
+        onTouchStart={event => event.stopPropagation()}
+        onTouchEnd={event => event.stopPropagation()}
       >
         <button type="button" className="gallery-close" onClick={() => dialog.current.close()}>
-          Close gallery
+          {labels.close}
         </button>
         {current && (
           <figure
@@ -95,15 +141,15 @@ export default function Gallery({ photos, emptyMessage }) {
             onTouchCancel={() => { start.current = null; }}
             onTouchEnd={endSwipe}
           >
-            <img key={current.src} src={current.src} alt={current.alt} />
+            <GalleryImage missing={labels.missing} key={current.src} photo={current} />
             {current.caption && <figcaption>{current.caption}</figcaption>}
           </figure>
         )}
         {images.length > 1 && (
           <div className="gallery-controls">
-            <button type="button" onClick={() => move(-1)}>Previous</button>
+            <button type="button" onClick={() => move(-1)}>{labels.previous}</button>
             <span dir="ltr">{index + 1} / {images.length}</span>
-            <button type="button" onClick={() => move(1)}>Next</button>
+            <button type="button" onClick={() => move(1)}>{labels.next}</button>
           </div>
         )}
       </dialog>

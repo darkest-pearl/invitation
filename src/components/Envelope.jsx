@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import './envelope.css';
 
 function Initials({ letters }) {
@@ -10,56 +9,40 @@ function Initials({ letters }) {
   );
 }
 
-export default function Envelope({ initials, onOpen, copy, buttonRef }) {
-  const [opening, setOpening] = useState(false);
-  const started = useRef(false);
-
-  function release() {
-    if (started.current) return;
-    started.current = true;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        !window.CSS?.supports('clip-path', 'polygon(0 0, 100% 0, 50% 100%)')) {
-      onOpen();
-      return;
-    }
-    setOpening(true);
-  }
-
-  useEffect(() => {
-    if (!opening) return;
-    // A cancelled or overridden animation must never strand the guest.
-    const duration = getComputedStyle(buttonRef.current).animationDuration;
-    const fallback = window.setTimeout(onOpen, parseFloat(duration) ? 2500 : 0);
-    return () => window.clearTimeout(fallback);
-  }, [opening, onOpen, buttonRef]);
-
+export default function Envelope({ initials, onRelease, onInstant, copy, buttonRef, phase }) {
   return (
-    <main className="cover" data-state={opening ? 'opening' : 'closed'}>
+    <div className="cover" data-state={phase}>
       <header className="cover-heading">
         <h1>{copy.title}</h1>
         <p>{copy.subtitle}</p>
       </header>
-      <button
-        ref={buttonRef}
-        type="button"
-        className="envelope"
-        onClick={release}
-        aria-label={copy.action}
-        aria-disabled={opening}
-        onAnimationEnd={event => {
-          if (event.target === event.currentTarget && event.animationName === 'envelope-exit') {
-            onOpen();
-          }
-        }}
-      >
-        <span className="envelope-paper" aria-hidden="true">
-          <span className="envelope-insert"><Initials letters={initials} /></span>
-          <span className="envelope-pocket" />
-          <span className="envelope-flap" />
-          <span className="seal"><Initials letters={initials} /></span>
-        </span>
-        <span className="cover-hint">{copy.hint}</span>
-      </button>
-    </main>
+      <div className="envelope-wrap">
+        <div className="envelope-paper">
+          <span className="envelope-back" aria-hidden="true" />
+          <span className="envelope-flap" aria-hidden="true" />
+          <span className="envelope-pocket" aria-hidden="true" />
+          <button
+            ref={buttonRef}
+            type="button"
+            className="envelope"
+            onClick={onRelease}
+            aria-label={copy.action}
+            aria-disabled={phase === 'opening'}
+          >
+            <span className="seal" aria-hidden="true"><Initials letters={initials} /></span>
+          </button>
+        </div>
+        <div className="opening-actions">
+          <p className="motion-hint">{copy.action}</p>
+          <button type="button" className="motion-opt-in" disabled={phase === 'opening'} onClick={onRelease}>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M3 2Q3 1 4 1.5L14 7.5Q15 8 14 8.5L4 14.5Q3 15 3 14Z" />
+            </svg>
+            {copy.animate}
+          </button>
+          <button type="button" className="instant-open" disabled={phase === 'opening'} onClick={onInstant}>{copy.instant}</button>
+        </div>
+      </div>
+    </div>
   );
 }

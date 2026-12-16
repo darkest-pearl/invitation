@@ -1,0 +1,26 @@
+.rsvp-reply {
+  display: grid;
+  justify-items: center;
+  gap: 6cqi;
+  margin-block: 3cqi 2cqi;
+  width: 92%;
+  font: 600 max(1.05rem, 4.8cqi)/1.42 var(--serif);
+  text-wrap: balance;
+}
+
+.rsvp-reply:lang(ar) { font: 400 max(1.15rem, 5.6cqi)/1.55 var(--arabic); }
+
+.rsvp-reply button {
+  min-height: 46px;
+  padding: .46em 1.55em;
+  color: var(--ivory);
+  background: var(--wine);
+  border: 1px solid var(--gold);
+  outline: 1px solid #dcbd858f;
+  outline-offset: -4px;
+  box-shadow: 0 3px 8px #492c1726;
+}
+
+.rsvp-reply button:disabled { background: none; color: #715e46; box-shadow: none; }
+.rsvp-reply button:enabled:hover { background: #481624; }
+.rsvp-reply button:focus-visible { outline: 3px solid var(--wine); outline-offset: 4px; }

@@ -1,86 +1,272 @@
-.details {
-  width: min(92vw, 37rem);
-  margin-bottom: 5svh;
-  padding: 2.4rem clamp(1.6rem, 6vw, 4rem);
-  outline: 1px solid var(--gold);
-  outline-offset: -10px;
+/* Size each piece of paper to the screen and its type to the paper. */
+.scene {
+  min-block-size: 100dvh;
+  padding: max(2rem, 5svh) 6vw var(--nav-space);
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+}
+.folio {
+  width: min(100%, clamp(21rem, 59svh, 33rem));
+  position: relative;
+  container-type: inline-size;
+}
+.sheet {
+  --radius: 0px;
+  --trim: 3cqi;
+  border-radius: var(--radius);
+  padding: 9cqi 7cqi;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 4.5cqi;
+  text-wrap: balance;
   overflow-wrap: anywhere;
+  font: 600 max(.8rem, 3.6cqi)/1.6 var(--serif);
 }
-.details section, .details footer {
-  padding-block: 2rem;
-  scroll-margin-block-start: 5rem;
+.sheet > p:not(.signature), .ink-action, .countdown span, #closing h2 {
+  text-transform: uppercase;
+  letter-spacing: .135em;
 }
-.details section::after {
-  content: '';
-  display: block;
-  width: 5.5rem;
-  aspect-ratio: 4;
-  margin: 3rem auto -2.6rem;
-  background: url('/assets/ornaments/flourish.svg') center / contain no-repeat;
-}
-.details h2 {
+.sheet > p:not(.signature) { max-inline-size: 95%; }
+.sheet h2, .signature {
+  font: 400 15cqi/1.14 var(--script);
   color: var(--wine);
-  font: 600 clamp(1.85rem, 6vw, 2.6rem)/1.2 var(--serif);
-  margin-bottom: 1rem;
+  padding-inline-end: .1em;
 }
-.details .closing {
-  margin-block: 1rem;
+.sheet h2 { margin-block-end: -1.5cqi; }
+.sheet .hero-divider { height: 5.5cqi; gap: 25cqi; width: 52cqi; }
+.engraving {
+  width: 53cqi;
+  mix-blend-mode: multiply;
+  object-fit: contain;
+  margin-block-end: 1cqi;
+}
+.sheet-border {
+  position: absolute;
+  inset: var(--trim);
+  border: 1px solid var(--gold);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.sheet-border i {
+  position: absolute;
+  width: 17%;
+  aspect-ratio: 1;
+  background: url('/assets/ornaments/corner.svg') center / contain no-repeat;
+}
+.sheet-border i:first-child { top: 1cqi; left: 1cqi; }
+.sheet-border i:nth-child(2) { top: 1cqi; right: 1cqi; transform: scaleX(-1); }
+.sheet-border i:nth-child(3) { bottom: 1cqi; right: 1cqi; transform: rotate(180deg); }
+.sheet-border i:last-child { bottom: 1cqi; left: 1cqi; transform: scaleY(-1); }
+.ink-action {
+  font-size: max(.75rem, 3.1cqi);
   color: var(--wine);
-  font: 400 clamp(2.15rem, 10vw, 4rem)/1.25 var(--script);
+  padding: .65rem 1em;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  border-block: 1px solid var(--gold);
+  transition: color .2s, background .2s;
 }
-.preview-note, .fine-print, .rsvp-preview legend {
-  font: .8rem/1.55 system-ui, sans-serif;
-  color: #675c4e;
+.ink-action:hover { color: var(--ivory); background: var(--wine); }
+#countdown .sheet {
+  --radius: 50cqi 50cqi 0 0;
+  padding-block: 9cqi 14cqi;
 }
-.text-link {
-  margin-block-start: 1rem;
-  padding: .75rem;
-  text-decoration: underline;
-  text-underline-offset: .3em;
-  color: var(--wine);
-}
-.primary {
-  display: inline-block;
-  background: var(--wine);
-  color: var(--ivory);
-  margin-block-start: .6rem;
-  padding: .75rem 1.25rem;
-}
+#countdown .sheet-border i:nth-child(-n+2) { display: none; }
+#countdown h2 { font-size: 12.7cqi; }
+#countdown .engraving { width: 58cqi; }
 .countdown {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  font: 600 clamp(.7rem, 2vw, .9rem) var(--serif);
-  text-transform: uppercase;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  width: 100%;
+  direction: ltr;
+  margin-block: 1cqi;
 }
+.countdown > div + div { border-left: 1px solid var(--gold); }
 .countdown strong {
   display: block;
-  font-size: clamp(1.4rem, 6vw, 2.2rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 9cqi;
+  line-height: 1.12;
+  color: var(--wine);
+  font-weight: 600;
 }
+.countdown span {
+  font-size: max(.625rem, 2.95cqi);
+  letter-spacing: .045em;
+}
+#location .folio, #gallery .folio { width: min(100%, 36rem, max(22rem, 61svh)); }
+#location .folio::before, #closing .folio::before {
+  content: '';
+  position: absolute;
+  inset: -1.6% -1.6%;
+  transform: rotate(3.5deg);
+  background: var(--wine) url('/assets/stationery/fibres.svg');
+  border-radius: 2px;
+  box-shadow: 0 7px 13px #24150766;
+}
+#location .sheet { padding-block: 7cqi 12cqi; }
+#location .sheet-border { border: 0; }
+#location .engraving { width: 41cqi; }
+#location .address {
+  font-size: max(1rem, 4cqi);
+  text-transform: none;
+  letter-spacing: .01em;
+}
+#program .sheet {
+  --radius: 11cqi;
+  padding-block: 8cqi 11cqi;
+}
+#program .sheet-border { outline: 1px solid var(--champagne); outline-offset: -4px; }
+#program .sheet-border i { display: none; }
+#program .engraving { width: 49cqi; }
+#program h2 { font-size: 13.3cqi; }
+.timeline-rule {
+  width: 64%;
+  margin-block: 4cqi;
+  height: 1px;
+  background: var(--gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.timeline-rule i, .timeline li::before {
+  width: 2.15cqi;
+  aspect-ratio: 1;
+  border: 1px solid var(--gold);
+  background: var(--ivory);
+  transform: rotate(45deg);
+}
+.timeline-rule i:nth-child(2) { background: var(--wine); }
+.timeline { width: 96%; font-size: max(1rem, 4cqi); }
 .timeline li {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: .75rem;
-  padding: .65rem 0;
-  border-bottom: 1px solid var(--champagne);
+  grid-template-columns: 30% 1fr;
+  gap: 10%;
   text-align: start;
+  padding-block: 2cqi;
 }
-.rsvp-preview fieldset {
+.timeline li::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 35%;
+  inset-block: 0;
+  width: 1px;
+  background: var(--gold);
+}
+.timeline li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(35% - 1cqi);
+  inset-block-start: calc(2cqi + .8em - 1cqi);
+  z-index: 1;
+}
+.timeline span { text-align: end; color: var(--wine); }
+.timeline p { font: .88em/1.55 Georgia, serif; }
+#dress .sheet { padding-block: 10cqi 13cqi; }
+#dress .engraving { width: 65cqi; }
+#dress .sheet-border { border: 0; }
+#dress .sheet-border i:nth-child(-n+2) { display: none; }
+#dress .sheet::after {
+  content: '';
+  width: 30cqi;
+  aspect-ratio: 4;
+  margin-block-start: 2cqi;
+  background: url('/assets/ornaments/flourish.svg') center / contain no-repeat;
+}
+.swatches {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3cqi;
+}
+.swatches span {
+  display: block;
+  width: 10cqi;
+  aspect-ratio: 1;
+  margin: 0 auto 1cqi;
+  border-radius: 50%;
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+#rsvp { padding-block-start: max(10svh, 4rem); }
+#rsvp .sheet { padding-block: 20cqi 12cqi; }
+#rsvp h2 { font-size: 13cqi; }
+.seal-thread {
+  position: absolute;
+  top: 4cqi;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--wine);
+  box-shadow: 0 2px 2px #492c1755;
+}
+.seal-thread span {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: grid;
-  min-width: 0;
-  gap: 1rem;
+  place-items: center;
+  width: 22cqi;
+  aspect-ratio: 1;
+  background: url('/assets/stationery/seal.webp') center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px #38100699);
+  font: 400 6.5cqi/1 var(--script);
+  color: #f5d290;
+}
+#gallery .sheet {
+  --trim: 6cqi;
+  padding: 11cqi 9cqi 15cqi;
+}
+#gallery .sheet-border {
+  outline: 1px solid var(--champagne);
+  outline-offset: 4px;
+  box-shadow: inset 1px 3px 7px #5d39182b;
+}
+#gallery .engraving { width: 43cqi; }
+#gallery .sheet:has(.gallery-grid) .engraving { display: none; }
+#gallery .gallery-grid { width: 95%; }
+#gallery h2 { font-size: 13cqi; }
+#closing .folio { width: min(94%, 39rem, max(22rem, 59svh)); }
+#closing .folio::before {
+  inset: -5cqi -2cqi 8cqi;
+  transform: rotate(-4deg);
+  background: var(--ink) url('/assets/stationery/envelope.webp') center / 100% 100%;
+}
+#closing .sheet { gap: 3cqi; padding-block: 9cqi 11cqi; }
+#closing .engraving { width: 50cqi; margin: 0; }
+#closing h2 { font: 600 max(.875rem, 3.6cqi) var(--serif); color: var(--ink); }
+#closing .signature { font-size: 14.2cqi; word-spacing: -.08em; line-height: 1.25; }
+#closing .signature span { font: italic .63em Georgia, serif; }
+#closing .ink-action { margin-top: 2cqi; }
+#closing .sheet > p:not(.signature) { max-width: 86%; }
+@media (max-height: 680px) {
+  .sheet { gap: 3cqi; }
+  .engraving, #countdown .engraving, #dress .engraving { max-width: 48cqi; }
+  #rsvp { padding-block-start: 2.25rem; }
+
+  #rsvp .sheet { padding-bottom: 10cqi; }
+}
+.sheet:lang(ar) :is(p, h2, span, button, a) { letter-spacing: normal; }
+
+.sheet:lang(ar) { font: 400 max(1.12rem, 5.4cqi)/1.45 var(--arabic); }
+.sheet:lang(ar) > p:not(.signature), .sheet:lang(ar) .ink-action, .sheet:lang(ar) .countdown span {
+  letter-spacing: normal;
+}
+.sheet:lang(ar) h2, #countdown:lang(ar) h2, #rsvp:lang(ar) h2 {
+  font: 400 10.6cqi/1.42 var(--arabic);
   padding: 0;
-  margin: 1.2rem auto;
-  text-align: start;
-  font: .9rem/1.5 system-ui,sans-serif;
 }
-.rsvp-preview legend { padding-block-end: 1rem; }
-.rsvp-preview label { display: grid; gap: .35rem; min-width: 0; }
-.rsvp-preview input:is([type=text], [type=number]) {
-  width: 100%;
-  padding: .7rem;
-  border: 1px solid var(--champagne);
-  background: #fffaf0;
-}
-.rsvp-options { display: flex; flex-wrap: wrap; gap: .7rem; }
-.rsvp-options label { display: flex; align-items: center; }
-.rsvp-preview .primary { opacity: .72; }
+#closing:lang(ar) h2 { font: 400 6cqi/1.35 var(--arabic); }
+#closing:lang(ar) .signature { font: 400 12cqi/1.45 var(--arabic); }
+#closing:lang(ar) .signature span { font: inherit; font-size: .7em; }
+.sheet:lang(ar) .ink-action, .sheet:lang(ar) .countdown span { font-size: max(1rem, 4.6cqi); }
+.sheet:lang(ar) .countdown { direction: rtl; }
+.sheet:lang(ar) .countdown > div + div { border-left: 0; border-right: 1px solid var(--gold); }
+#rsvp .sheet { gap: 2.4cqi; padding-block: 17cqi 9cqi; }
+#rsvp .hero-divider { height: 3cqi; }
