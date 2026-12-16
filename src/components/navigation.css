@@ -32,6 +32,8 @@ main[data-phase="open"] .hero-scene { align-items: flex-start; }
 main[data-phase="open"] .hero-sheet { margin-block: auto; }
 main[data-phase="open"] .scene-deck > [inert]:not([data-sliding]) { visibility: hidden; }
 .scene-deck [data-sliding] { will-change: transform; pointer-events: none; }
+.scene-deck [data-sliding="crossfade"] { will-change: opacity, transform; }
+.scene-deck [data-sliding="dissolve"] { will-change: opacity; }
 
 .scene-navigation {
   position: fixed;

@@ -8,9 +8,32 @@ function ignored(event) {
     event.target.closest?.(controls);
 }
 
+function ease(value) {
+  const t = Math.min(1, Math.max(0, value));
+  return t * t * (3 - 2 * t);
+}
+
+function paintTransition(from, to, { type, sign }, t) {
+  const p = ease(t);
+  if (type === 'crossfade') {
+    // Offset the ink fades slightly so two sets of lettering never compete.
+    from.style.opacity = 1 - ease(t / .83);
+    to.style.opacity = ease((t - .17) / .83);
+    to.style.transform = 'scale(' + (.965 + .035 * p) + ')';
+  } else if (type === 'dissolve') {
+    // Leave a breath of silk between the reply and the final signature.
+    from.style.opacity = 1 - ease(t / .55);
+    to.style.opacity = ease((t - .45) / .55);
+  } else {
+    const axis = type === 'vertical' ? 'translateY' : 'translateX';
+    from.style.transform = axis + '(' + (-sign * p * 100) + '%)';
+    to.style.transform = axis + '(' + (sign * (1 - p) * 100) + '%)';
+  }
+}
+
 // Only the two participating sheets move. Each keeps its own vertical scroll
 // container so leaving a long RSVP form never snaps the page to the top.
-export function useSlides(opened, optIn, direction) {
+export function useSlides(opened, optIn, direction, transitions) {
   const deck = useRef(null);
   const [active, setActive] = useState(0);
   const [trip, setTrip] = useState(null);
@@ -26,12 +49,17 @@ export function useSlides(opened, optIn, direction) {
     }
     busy.current = true;
     destination.scrollTop = 0;
-    const sign = Math.sign(index - active) * (direction === 'rtl' ? -1 : 1);
     if (!optIn && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       focus.current = true;
       setActive(index);
     } else {
-      setTrip({ index, sign });
+      // Resolve by chapter ID, so optional sections and progress jumps stay
+      // reversible. Reading direction affects only horizontal travel.
+      const chapter = deck.current.children[Math.max(index, active)].id;
+      const { type, durationMs } = transitions[chapter] ?? transitions.rsvp;
+      const sign = Math.sign(index - active) * (type === 'horizontal' && direction === 'rtl' ? -1 : 1);
+      const duration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 1400;
+      setTrip({ index, sign, type, duration });
     }
   }
 
@@ -54,19 +82,16 @@ export function useSlides(opened, optIn, direction) {
 
     const from = deck.current.children[active];
     const to = deck.current.children[trip.index];
-    const duration = 1200;
     const raf = typeof window.requestAnimationFrame === 'function' && typeof window.cancelAnimationFrame === 'function';
     let frame;
     let last = performance.now();
     let elapsed = 0;
-    from.dataset.sliding = to.dataset.sliding = 'true';
+    from.dataset.sliding = to.dataset.sliding = trip.type;
     function draw(now) {
       elapsed += Math.max(0, Math.min(100, now - last));
       last = now;
-      const t = Math.min(1, elapsed / duration);
-      const p = t * t * (3 - 2 * t);
-      from.style.transform = 'translateX(' + (-trip.sign * p * 100) + '%)';
-      to.style.transform = 'translateX(' + (trip.sign * (1 - p) * 100) + '%)';
+      const t = Math.min(1, elapsed / trip.duration);
+      paintTransition(from, to, trip, t);
       if (t < 1) {
         frame = raf ? requestAnimationFrame(draw) : setTimeout(() => draw(performance.now()), 16);
       } else {
@@ -81,6 +106,7 @@ export function useSlides(opened, optIn, direction) {
       else clearTimeout(frame);
       for (const section of [from, to]) {
         section.style.removeProperty('transform');
+        section.style.removeProperty('opacity');
         delete section.dataset.sliding;
       }
     };

@@ -29,9 +29,20 @@ On Linux CI, install Playwright with `--with-deps`. Browser tests start the prod
 
 - [The central configuration](src/wedding.config.js) supplies both languages, names, times, venue and RSVP settings. The public defaults contain no event data. Keep personalized overrides outside this repository.
 - [App](src/App.jsx) owns the opening and restores focus on replay. The normal seal and play button run the same 4.5-second opening with either motion preference. A separate control opens instantly. See [the timeline](src/lib/opening.js) and [device diagnostics](docs/REVIEW.md).
-- [InvitationHero](src/components/InvitationHero.jsx) renders real text. [Details](src/components/Details.jsx) keeps all scenes mounted. [Navigation](src/components/SceneNavigation.jsx) slides two cards together over 1.2 seconds, reverses direction in Arabic and leaves long cards vertically scrollable. When reduced motion is enabled, slides change instantly unless the guest chooses “Animate opening and slides”. Gallery items use local `src` and `alt` with optional `thumbnail` and `caption`. Keep the public gallery empty until approved assets are available.
+- [InvitationHero](src/components/InvitationHero.jsx) renders real text. [Details](src/components/Details.jsx) keeps all scenes mounted. [Navigation](src/components/SceneNavigation.jsx) moves or fades two cards together and keeps long cards vertically scrollable. Horizontal movement mirrors in Arabic. When reduced motion is enabled, slides change instantly unless the guest chooses “Animate opening and slides”. Gallery items use local `src` and `alt` with optional `thumbnail` and `caption`. Keep the public gallery empty until approved assets are available.
 - [Silk at Dusk](docs/SOUNDTRACK.md) is the optional original soundtrack. Only the protected review enables music. Tap the circular speaker to mute before opening or during playback.
 - [Global CSS](src/styles.css) defines the palette, typography, paper and responsive backdrop. Component styles live beside each component. See [asset provenance](public/assets/README.md).
+
+## Chapter transitions
+
+Adjust `transitions` in [the central configuration](src/wedding.config.js), or supply individual chapter overrides in the private settings. Each entry accepts `type` and `durationMs`. A return trip uses the same style in reverse. Jumps between nonadjacent chapters use the later chapter's settings in both directions.
+
+| Chapter | Type | Duration | Effect |
+| --- | --- | ---: | --- |
+| countdown | vertical | 1450 ms | The invitation lifts and the countdown rises from below. |
+| location | crossfade | 1500 ms | The incoming paper scales from 96.5% to full size. |
+| rsvp | horizontal | 1300 ms | The sheets travel together in reading order. |
+| closing | dissolve | 1750 ms | The reply fades back to silk before the signature appears. |
 
 ## Boundaries
 

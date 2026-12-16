@@ -38,7 +38,7 @@ export default function App() {
   const start = useRef(0);
   const sound = useRef(null);
   const [motionOptIn, setMotionOptIn] = useState(false);
-  const slides = useSlides(opened, motionOptIn, wedding.direction);
+  const slides = useSlides(opened, motionOptIn, wedding.direction, wedding.transitions);
 
   useLayoutEffect(() => {
     document.documentElement.lang = wedding.locale;

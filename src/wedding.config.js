@@ -9,6 +9,17 @@ const audio = {
   ...settings.audio,
 };
 
+// Each chapter owns its entrance and the corresponding return journey.
+// Private overrides can adjust a single field, e.g. countdown.durationMs.
+const transitions = {
+  countdown: { type: 'vertical', durationMs: 1450, ...settings.transitions?.countdown },
+  location: { type: 'crossfade', durationMs: 1500, ...settings.transitions?.location },
+  rsvp: { type: 'horizontal', durationMs: 1300, ...settings.transitions?.rsvp },
+  closing: { type: 'dissolve', durationMs: 1750, ...settings.transitions?.closing },
+  program: { type: 'vertical', durationMs: 1450, ...settings.transitions?.program },
+  gallery: { type: 'crossfade', durationMs: 1500, ...settings.transitions?.gallery },
+};
+
 const languages = {
   ar: {
     direction: 'rtl', title: 'دعوة زفاف', switchTo: 'English',
@@ -82,7 +93,7 @@ function configuration(locale) {
   const copy = languages[locale];
   const personal = settings[locale] ?? {};
   return {
-    ...copy, locale, audio, isPreview: true,
+    ...copy, locale, audio, transitions, isPreview: true,
     couple: { ...copy.couple, ...personal.couple, initials: settings.initials ?? ['B', 'G'] },
     hero: { ...copy.hero, ...personal.hero },
     blessing: {

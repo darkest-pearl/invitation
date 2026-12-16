@@ -30,15 +30,22 @@ async function observe(page, to, activate, event = 'click') {
       document.addEventListener(event, () => {
         const start = performance.now();
         const frames = [];
+        function geometry(element) {
+          const { left, top, width } = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            x: left / innerWidth, y: top / innerHeight, scale: width / innerWidth,
+            alpha: Number(style.opacity), visible: style.visibility === 'visible',
+          };
+        }
         function sample(time) {
           const elapsed = performance.now() - start;
           const id = active();
           frames.push({
             id, time, elapsed,
-            out: outgoing.getBoundingClientRect().left / innerWidth,
-            into: incoming.getBoundingClientRect().left / innerWidth,
+            out: geometry(outgoing),
+            into: geometry(incoming),
             fixed: positions().every((x, i) => Math.abs(x - origin[i]) < 1),
-            visible: [outgoing, incoming].every(el => getComputedStyle(el).visibility === 'visible'),
           });
           if (id !== from || elapsed > 5000) resolve(frames);
           else requestAnimationFrame(sample);
@@ -51,28 +58,53 @@ async function observe(page, to, activate, event = 'click') {
   const frames = await page.evaluate(() => window.slideTrace);
   const end = frames.at(-1);
   expect(end.id).toBe(to);
-  expect(Math.abs(end.into)).toBeLessThan(.01);
+  expect(Math.abs(end.into.x) + Math.abs(end.into.y)).toBeLessThan(.01);
+  expect(end.into.alpha).toBe(1);
+  expect(end.into.visible).toBe(true);
   expect(frames.every(frame => frame.fixed)).toBe(true);
   return frames;
 }
 
-function expectSlide(frames, sign) {
+function expectDuration(frames, duration) {
   const elapsed = Math.round(frames.at(-1).elapsed);
   // As with the opening, report wall time separately from delays over the 100 ms frame cap.
   const gaps = frames.slice(1).map((frame, i) => frame.time - frames[i].time);
   const active = Math.round(gaps.reduce((sum, gap) => sum + Math.min(gap, 100), 0));
-  const middle = frames.filter(({ out, into }) =>
-    sign * out > .05 && sign * out < .95 && -sign * into > .05 && -sign * into < .95);
-  console.log('Slide to', frames.at(-1).id, { elapsed, active, samples: frames.length, intermediate: middle.length });
-  expect(elapsed).toBeGreaterThanOrEqual(1120);
+  console.log('Transition to', frames.at(-1).id, { elapsed, active, duration, samples: frames.length });
+  expect(elapsed).toBeGreaterThanOrEqual(duration - 80);
   expect(elapsed).toBeLessThan(5000);
-  expect(active).toBeGreaterThanOrEqual(1080);
-  expect(active).toBeLessThan(1600);
-  expect(middle.every(frame => frame.visible)).toBe(true);
-  expect(new Set(middle.map(frame => Math.round(frame.out * 100))).size).toBeGreaterThan(5);
-  expect(new Set(middle.map(frame => Math.round(frame.into * 100))).size).toBeGreaterThan(5);
-  expect(sign * (middle.at(-1).out - middle[0].out)).toBeGreaterThan(.5);
-  expect(sign * (middle.at(-1).into - middle[0].into)).toBeGreaterThan(.5);
+  expect(active).toBeGreaterThanOrEqual(duration - 120);
+  expect(active).toBeLessThan(duration + 400);
+}
+
+function expectSlide(frames, axis, sign) {
+  expectDuration(frames, axis === 'y' ? 1450 : 1300);
+  const middle = frames.filter(({ out, into }) =>
+    sign * out[axis] > .05 && sign * out[axis] < .95 && -sign * into[axis] > .05 && -sign * into[axis] < .95);
+  for (const layer of ['out', 'into']) {
+    expect(middle.every(frame => frame[layer].visible)).toBe(true);
+    const positions = middle.map(frame => frame[layer][axis]);
+    expect(new Set(positions.map(x => Math.round(x * 100))).size).toBeGreaterThan(5);
+    expect(sign * (positions.at(-1) - positions[0])).toBeGreaterThan(.5);
+  }
+}
+
+function expectFade(frames, sequential = false) {
+  expectDuration(frames, sequential ? 1750 : 1500);
+  const fading = frames.filter(({ out }) => out.alpha > .05 && out.alpha < .95);
+  const appearing = frames.filter(({ into }) => into.alpha > .05 && into.alpha < .95);
+  expect(fading.length).toBeGreaterThan(3);
+  expect(appearing.length).toBeGreaterThan(3);
+  expect(fading[0].out.alpha - fading.at(-1).out.alpha).toBeGreaterThan(.5);
+  expect(appearing.at(-1).into.alpha - appearing[0].into.alpha).toBeGreaterThan(.5);
+  if (sequential) {
+    expect(fading.at(-1).elapsed).toBeLessThan(appearing[0].elapsed);
+  } else {
+    expect(fading.some(({ into }) => into.alpha > .2 && into.alpha < .8)).toBe(true);
+    expect(Math.min(...frames.map(frame => frame.into.scale))).toBeCloseTo(.965, 2);
+    expect(appearing.at(-1).into.scale - appearing[0].into.scale).toBeGreaterThan(.01);
+    expect(frames.at(-1).into.scale).toBeCloseTo(1, 2);
+  }
 }
 
 for (const [locale, sign] of [['ar', 1], ['en', -1]]) {
@@ -81,28 +113,59 @@ for (const [locale, sign] of [['ar', 1], ['en', -1]]) {
     const next = await page.locator('.scene-forward').boundingBox();
     const forward = await observe(page, 'countdown', () =>
       page.mouse.click(next.x + next.width / 2, next.y + next.height / 2, { clickCount: 3 }));
-    expectSlide(forward, sign);
+    expectSlide(forward, 'y', -1);
     const back = await observe(page, 'invitation', () => page.locator('.scene-back').click());
-    expectSlide(back, -sign);
+    expectSlide(back, 'y', 1);
   });
 
-  test(locale + ' keyboard, swipe and nonadjacent progress selection share the same motion', async ({ page }) => {
+  test(locale + ' keyboard, swipe and progress selection respect the chapter choreography', async ({ page }) => {
+    test.setTimeout(50000);
     await open(page, locale);
     const key = locale === 'ar' ? 'ArrowLeft' : 'ArrowRight';
-    expectSlide(await observe(page, 'countdown', () => page.keyboard.press(key), 'keydown'), sign);
+    expectSlide(await observe(page, 'countdown', async () => {
+      await page.keyboard.press(key);
+      await page.keyboard.press(key);
+    }, 'keydown'), 'y', -1);
     await expect(page.locator('#countdown-title')).toBeFocused();
     const countdown = page.locator('#countdown');
     const start = { identifier: 0, clientX: 195, clientY: 300 };
     const end = { ...start, clientX: 195 + sign * 120 };
     const swipe = await observe(page, 'location', async () => {
-      await countdown.dispatchEvent('touchstart', { touches: [start], changedTouches: [start] });
-      await countdown.dispatchEvent('touchend', { touches: [], changedTouches: [end] });
+      for (let i = 0; i < 2; i++) {
+        await countdown.dispatchEvent('touchstart', { touches: [start], changedTouches: [start] });
+        await countdown.dispatchEvent('touchend', { touches: [], changedTouches: [end] });
+      }
     }, 'touchend');
-    expectSlide(swipe, sign);
+    expectFade(swipe);
+    const previous = () => page.locator('.scene-back').click();
+    const next = () => page.locator('.scene-forward').click();
+    expectFade(await observe(page, 'countdown', previous));
+    expectFade(await observe(page, 'location', next));
+    expectSlide(await observe(page, 'rsvp', next), 'x', sign);
+    expectFade(await observe(page, 'closing', next), true);
+    expectFade(await observe(page, 'rsvp', previous), true);
+    expectSlide(await observe(page, 'location', previous), 'x', -sign);
     const dot = page.locator('.scene-progress [aria-controls="invitation"]');
-    expectSlide(await observe(page, 'invitation', () => dot.click()), -sign);
+    expectFade(await observe(page, 'invitation', () => dot.click()));
   });
 }
+
+test('a chapter accepts independent style and duration overrides', async ({ page }) => {
+  test.skip(Boolean(process.env.OWNER_PREVIEW), 'Configuration fixture for the generic build');
+  await page.route('/', async route => {
+    const response = await route.fetch();
+    const settings = { transitions: { countdown: { type: 'horizontal', durationMs: 1800 } } };
+    const tag = '<script id="owner-settings" type="application/json">' + JSON.stringify(settings) + '</script>';
+    await route.fulfill({ response, body: (await response.text()).replace('</head>', tag + '</head>') });
+  });
+  await open(page, 'ar');
+  const next = () => page.locator('.scene-forward').click();
+  const frames = await observe(page, 'countdown', next);
+  expectDuration(frames, 1800);
+  expect(frames.some(frame => frame.out.x > .25 && frame.into.x < -.25)).toBe(true);
+  expect(frames.every(frame => frame.out.y === 0 && frame.into.y === 0)).toBe(true);
+  expectFade(await observe(page, 'location', next));
+});
 
 test('reduced motion skips slides until the guest explicitly chooses playback', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -110,9 +173,9 @@ test('reduced motion skips slides until the guest explicitly chooses playback', 
   await open(page, 'ar');
   const frames = await observe(page, 'countdown', next);
   expect(frames.at(-1).elapsed).toBeLessThan(500);
-  expect(frames.every(frame => Math.abs(frame.into) < .01)).toBe(true);
+  expect(frames.every(frame => Math.abs(frame.into.y) < .01)).toBe(true);
   await open(page, 'ar', '.motion-opt-in');
-  expectSlide(await observe(page, 'countdown', next), 1);
+  expectSlide(await observe(page, 'countdown', next), 'y', -1);
 });
 
 test.describe('short viewport', () => {
