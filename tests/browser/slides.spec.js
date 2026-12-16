@@ -4,12 +4,43 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 
 const current = '.scene-progress [aria-current="step"]';
 
-async function open(page, locale, action = '.instant-open') {
+async function open(page, locale, action = '.envelope') {
   await page.goto('/');
   if (locale === 'en') await page.locator('.language-toggle').click();
-  await page.locator(action).click();
-  await expect(page.locator(current)).toHaveAttribute('aria-controls', 'invitation', { timeout: 12000 });
+  await chooseMotion(page, action);
   await page.evaluate(() => document.fonts.ready);
+}
+
+async function chooseMotion(page, action) {
+  const instant = action === '.instant-open';
+  const trigger = page.locator(action);
+  await trigger.evaluate(button => {
+    window.journeyOpening = new Promise(resolve => {
+      button.addEventListener('click', () => {
+        const start = performance.now();
+        const phases = new Set();
+        const main = document.querySelector('main');
+        function sample() {
+          const elapsed = performance.now() - start;
+          phases.add(main.dataset.step);
+          if (main.dataset.phase === 'open' || elapsed > 12000) resolve({ elapsed, phases: [...phases] });
+          else requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      }, { capture: true, once: true });
+    });
+  });
+  await trigger.click();
+  const { elapsed, phases } = await page.evaluate(() => window.journeyOpening);
+  await expect(page.locator('main')).toHaveAttribute('data-motion', instant ? 'instant' : 'cinematic');
+  await expect(page.locator(current)).toHaveAttribute('aria-controls', 'invitation');
+  if (instant) {
+    expect(elapsed).toBeLessThan(500);
+    expect(phases).toEqual(['open']);
+  } else {
+    expect(elapsed).toBeGreaterThanOrEqual(4450);
+    expect(phases).toEqual(['seal', 'flap', 'lift', 'exit', 'settle', 'open']);
+  }
 }
 
 // Listen in capture phase so timings exclude Playwright's actionability checks.
@@ -167,15 +198,73 @@ test('a chapter accepts independent style and duration overrides', async ({ page
   expectFade(await observe(page, 'location', next));
 });
 
-test('reduced motion skips slides until the guest explicitly chooses playback', async ({ page }) => {
+for (const locale of ['ar', 'en']) {
+  for (const action of ['.envelope', '.motion-opt-in']) {
+    test(locale + ' ' + action + ' keeps the full journey cinematic with reduced motion', async ({ page }) => {
+      test.setTimeout(45000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, locale, action);
+      const next = () => page.locator('.scene-forward').click();
+      expectSlide(await observe(page, 'countdown', next), 'y', -1);
+      expectFade(await observe(page, 'location', next));
+      expectSlide(await observe(page, 'rsvp', next), 'x', locale === 'ar' ? 1 : -1);
+      expectFade(await observe(page, 'closing', next), true);
+      await expect(page.locator('main')).toHaveAttribute('data-motion', 'cinematic');
+      await page.locator('#closing button').click();
+      await expect(page.locator('main')).toHaveAttribute('data-motion', 'cinematic');
+      await chooseMotion(page, '.instant-open');
+    });
+  }
+}
+
+for (const reducedMotion of ['reduce', 'no-preference']) {
+  test('instant choice removes all chapter motion under ' + reducedMotion, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await open(page, reducedMotion === 'reduce' ? 'ar' : 'en', '.instant-open');
+    for (const scene of ['countdown', 'location', 'rsvp', 'closing']) {
+      const frames = await observe(page, scene, () => page.locator('.scene-forward').click());
+      expect(frames.at(-1).elapsed).toBeLessThan(500);
+      expect(frames.every(({ id, into }) => id === scene && into.alpha === 1 && into.scale === 1)).toBe(true);
+      expect(await page.locator('main').evaluate(main => main.getAnimations({ subtree: true }).length)).toBe(0);
+    }
+    await expect(page.locator('main')).toHaveAttribute('data-motion', 'instant');
+    await page.locator('#closing button').click();
+    await expect(page.locator('main')).toHaveAttribute('data-motion', 'instant');
+    await chooseMotion(page, '.envelope');
+    expectSlide(await observe(page, 'countdown', () => page.locator('.scene-forward').click()), 'y', -1);
+  });
+}
+
+test('diagnostics distinguish OS preference, explicit mode, live and completed transitions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const next = () => page.locator('.scene-forward').click();
-  await open(page, 'ar');
-  const frames = await observe(page, 'countdown', next);
-  expect(frames.at(-1).elapsed).toBeLessThan(500);
-  expect(frames.every(frame => Math.abs(frame.into.y) < .01)).toBe(true);
-  await open(page, 'ar', '.motion-opt-in');
-  expectSlide(await observe(page, 'countdown', next), 'y', -1);
+  await page.goto('/?diagnostics=1');
+  const info = page.locator('.opening-diagnostics');
+  await expect(info).toContainText('Reduced motion: true');
+  await expect(info).toContainText('Motion mode: unselected');
+  await chooseMotion(page, '.envelope');
+  await expect(info).toContainText('Motion mode: cinematic');
+  await page.locator('.language-toggle').click();
+  if (await page.locator('.sound-toggle').count()) await page.locator('.sound-toggle').click();
+  await page.locator('.scene-forward').click();
+  await expect(info).toContainText('Current: invitation · Destination: countdown');
+  await expect(info).toContainText('Transition: vertical');
+  await expect(info).toContainText('Expected: 1450 ms · Actual: running');
+  await expect(info).toContainText('Current: countdown');
+  await expect(info).toContainText(/Actual: \d+ ms/);
+  expect(Number((await info.textContent()).match(/Actual: (\d+) ms/)[1])).toBeGreaterThanOrEqual(1400);
+  await expect(info).toContainText('Skip reason: none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(info).toContainText('Reduced motion: false');
+  await expect(info).toContainText('Motion mode: cinematic');
+  await page.locator('.scene-progress [aria-controls="closing"]').click();
+  await expect(page.locator('#closing-title')).toBeFocused();
+  await page.locator('#closing button').click();
+  await expect(info).toContainText('Motion mode: cinematic');
+  await chooseMotion(page, '.instant-open');
+  await page.locator('.scene-forward').click();
+  await expect(info).toContainText('Motion mode: instant');
+  await expect(info).toContainText('Expected: 1450 ms · Actual: 0 ms');
+  await expect(info).toContainText('Skip reason: Open without animation');
 });
 
 test.describe('short viewport', () => {

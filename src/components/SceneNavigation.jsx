@@ -33,10 +33,11 @@ function paintTransition(from, to, { type, sign }, t) {
 
 // Only the two participating sheets move. Each keeps its own vertical scroll
 // container so leaving a long RSVP form never snaps the page to the top.
-export function useSlides(opened, optIn, direction, transitions) {
+export function useSlides(opened, motion, direction, transitions) {
   const deck = useRef(null);
   const [active, setActive] = useState(0);
   const [trip, setTrip] = useState(null);
+  const [lastTrip, setLastTrip] = useState(null);
   const busy = useRef(false);
   const focus = useRef(false);
 
@@ -49,23 +50,26 @@ export function useSlides(opened, optIn, direction, transitions) {
     }
     busy.current = true;
     destination.scrollTop = 0;
-    if (!optIn && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    // The seal and play button are both explicit choices. Only the guest's
+    // motion-free choice skips a transition, regardless of OS preference.
+    const chapter = deck.current.children[Math.max(index, active)].id;
+    const { type, durationMs } = transitions[chapter] ?? transitions.rsvp;
+    const duration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 1400;
+    const plan = { type, duration, from: deck.current.children[active].id, destination: destination.id };
+    if (motion === 'instant') {
+      setLastTrip({ ...plan, actual: 0, skip: 'Open without animation' });
       focus.current = true;
       setActive(index);
     } else {
-      // Resolve by chapter ID, so optional sections and progress jumps stay
-      // reversible. Reading direction affects only horizontal travel.
-      const chapter = deck.current.children[Math.max(index, active)].id;
-      const { type, durationMs } = transitions[chapter] ?? transitions.rsvp;
       const sign = Math.sign(index - active) * (type === 'horizontal' && direction === 'rtl' ? -1 : 1);
-      const duration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 1400;
-      setTrip({ index, sign, type, duration });
+      setTrip({ ...plan, index, sign, started: performance.now() });
     }
   }
 
   function reset() {
     setActive(0);
     setTrip(null);
+    setLastTrip(null);
     busy.current = focus.current = false;
   }
 
@@ -96,6 +100,7 @@ export function useSlides(opened, optIn, direction, transitions) {
         frame = raf ? requestAnimationFrame(draw) : setTimeout(() => draw(performance.now()), 16);
       } else {
         focus.current = true;
+        setLastTrip({ ...trip, actual: Math.round(performance.now() - trip.started) });
         setActive(trip.index);
         setTrip(null);
       }
@@ -112,7 +117,7 @@ export function useSlides(opened, optIn, direction, transitions) {
     };
   }, [trip, active, opened]);
 
-  return { active, moving: Boolean(trip), deck, visit, reset };
+  return { active, moving: Boolean(trip), transition: trip ?? lastTrip, deck, visit, reset };
 }
 
 function Arrow({ label, scene, previous, onClick }) {

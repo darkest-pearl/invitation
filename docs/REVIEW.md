@@ -2,7 +2,13 @@
 
 **The owner confirmed full seal playback on the affected device. Production still requires separate approval.** Use the new unique protected URL supplied privately. The public generic sample is an earlier build. Private settings and recordings stay outside Git.
 
-## Why the prior build could appear instant
+## Chapter motion after build ced266d
+
+In ced266d the seal set the opt-in flag to false. With reduced motion enabled, navigation skipped every transition after that full opening. Conversely, Open without animation could still animate the cards on a device without reduced motion. A single explicit motion mode now governs the entire invitation. The seal and Play animation both select cinematic playback. Open without animation selects instant playback, including progress and other CSS effects. Reduced motion keeps incidental effects off and emphasizes the instant choice. A return to the cover retains the last mode until the guest makes another choice.
+
+Use `?diagnostics=1` for system preference, selected mode, scene IDs, the running or last completed transition, its configured and measured elapsed time, and any skip reason. The panel uses technical IDs only. With reduced motion enabled, open from the seal and use the next arrow four times. Repeat in English, with Play animation, and with the instant option. The instant option should report zero actual milliseconds for each chapter.
+
+## Why the earlier opening could appear instant
 
 | Previous condition | Previous result | Current behavior |
 | --- | --- | --- |

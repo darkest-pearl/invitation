@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { wedding as initial, localize } from './wedding.config.js';
 import Envelope from './components/Envelope.jsx';
 import InvitationHero from './components/InvitationHero.jsx';
@@ -10,14 +10,29 @@ import { capabilities, duration, playOpening } from './lib/opening.js';
 const diagnose = new URLSearchParams(location.search).get('diagnostics') === '1';
 const build = document.querySelector('meta[name="invitation-build"]')?.content || 'local';
 
-function Diagnostics({ mode, step, reason, elapsed }) {
+function Diagnostics({ mode, step, reason, elapsed, motion, current, transition }) {
+  const [reduced, setReduced] = useState(mode.reduced);
+  useEffect(() => {
+    const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const update = event => setReduced(event.matches);
+    preference?.addEventListener?.('change', update);
+    return () => preference?.removeEventListener?.('change', update);
+  }, []);
   return (
     <aside className="opening-diagnostics" dir="ltr" lang="en" aria-label="Opening diagnostics">
       <p>Build {build}</p>
-      <p>Reduced motion: {String(mode.reduced)} · Clipping: {String(mode.clip)} · 3D: {String(mode.depth)}</p>
+      <p>Reduced motion: {String(reduced)} · Motion mode: {motion}</p>
+      <p>Clipping: {String(mode.clip)} · 3D: {String(mode.depth)}</p>
       <p>Renderer: {mode.renderer} · Clock: {mode.raf ? 'rAF' : 'timer'}</p>
       <p>Phase: {step} · Computed duration: {elapsed === 0 ? 0 : duration} ms</p>
       <p>Fallback: {reason || mode.reason} {elapsed !== null && '· Elapsed: ' + elapsed + ' ms'}</p>
+      <p>Current: {current} · Destination: {transition?.destination ?? (step === 'closed' ? 'none' : 'invitation')}</p>
+      {!transition && <p>Skip reason: {elapsed === 0 ? 'Open without animation' : reason || 'none'}</p>}
+      {transition && <>
+        <p>Transition: {transition.type} · From: {transition.from}</p>
+        <p>Expected: {transition.duration} ms · Actual: {transition.actual == null ? 'running' : transition.actual + ' ms'}</p>
+        <p>Skip reason: {transition.skip || 'none'}</p>
+      </>}
     </aside>
   );
 }
@@ -37,8 +52,8 @@ export default function App() {
   const [elapsed, setElapsed] = useState(null);
   const start = useRef(0);
   const sound = useRef(null);
-  const [motionOptIn, setMotionOptIn] = useState(false);
-  const slides = useSlides(opened, motionOptIn, wedding.direction, wedding.transitions);
+  const [motion, setMotion] = useState('unselected');
+  const slides = useSlides(opened, motion, wedding.direction, wedding.transitions);
 
   useLayoutEffect(() => {
     document.documentElement.lang = wedding.locale;
@@ -59,10 +74,10 @@ export default function App() {
     }
   }, [opened]);
 
-  function release(explicit = false) {
+  function release() {
     if (phase !== 'closed') return;
     sound.current?.start();
-    setMotionOptIn(explicit);
+    setMotion('cinematic');
     start.current = performance.now();
     setMode(capabilities());
     setStep('seal');
@@ -70,8 +85,9 @@ export default function App() {
   }
 
   function instant() {
+    if (phase !== 'closed') return;
     sound.current?.start();
-    setMotionOptIn(false);
+    setMotion('instant');
     setMode(capabilities());
     setReason('instant opening selected');
     setStep('open');
@@ -101,8 +117,9 @@ export default function App() {
   }
 
   return (
-    <main data-phase={phase} data-step={step} data-renderer={mode.renderer}>
-      {diagnose && <Diagnostics mode={mode} step={step} reason={reason} elapsed={elapsed} />}
+    <main data-phase={phase} data-step={step} data-renderer={mode.renderer} data-motion={motion}>
+      {diagnose && <Diagnostics mode={mode} step={step} reason={reason} elapsed={elapsed}
+        motion={motion} current={opened ? scenes[slides.active].id : 'envelope'} transition={slides.transition} />}
       {!opened && (
         <Envelope
           initials={wedding.couple.initials}

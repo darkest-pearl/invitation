@@ -56,10 +56,20 @@ main[data-phase="closed"] .hero-scene { visibility: hidden; }
 }
 
 .opening-actions {
-  margin-block-start: clamp(16px, 4svh, 40px);
+  margin-block-start: clamp(10px, 2svh, 18px);
   display: grid;
   justify-items: center;
   gap: .35rem;
+}
+
+.motion-hint {
+  max-width: 95vw;
+  text-wrap: balance;
+  font: 600 1rem/1.35 var(--serif);
+}
+.motion-hint:lang(ar) { font: 400 1.07rem/1.45 var(--arabic); }
+@media (prefers-reduced-motion: reduce) {
+  .instant-open { border: 1px solid var(--wine); background: #faf5ecd9; }
 }
 
 .opening-actions button {
@@ -87,7 +97,10 @@ main[data-phase="closed"] .hero-scene { visibility: hidden; }
 .instant-open { text-decoration: underline; text-underline-offset: .28em; }
 @media (max-height: 510px) {
   .cover { --letter-width: min(74vw, 55svh); }
-  .opening-actions { display: flex; justify-content: center; gap: .5rem; width: 96vw; }
+  .opening-actions { grid-template-columns: 1fr 1fr; gap: .2rem; width: 96vw; }
+  .motion-hint { grid-column: 1 / -1; }
+  .opening-actions .motion-opt-in { justify-self: end; }
+  .opening-actions .instant-open { justify-self: start; }
   .envelope-wrap { display: flex; flex-direction: column; align-items: center; }
   .envelope-paper { width: 100%; }
   .opening-actions button { font-size: 1rem; padding-inline: .55rem; }

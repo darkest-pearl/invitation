@@ -59,6 +59,14 @@ button:disabled { cursor: not-allowed; }
     0 2px 3px #472b1544, 0 12px 22px -5px #492c1766;
 }
 
+main[data-motion="instant"] *,
+main[data-motion="instant"] *::before,
+main[data-motion="instant"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root, main *, main *::before,
   main *::after {

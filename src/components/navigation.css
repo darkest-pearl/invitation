@@ -1,9 +1,3 @@
-.motion-all { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .motion-default { display: none; }
-  .motion-all { display: inline; }
-}
-
 .scene-deck { display: contents; }
 main[data-phase="open"] .scene-deck {
   display: block;
