@@ -36,14 +36,6 @@ export function countdown(end, now = Date.now()) {
   };
 }
 
-export function validateRsvp({ name, attendance, guests }, maxGuests = 4) {
-  const cleanName = typeof name === 'string' ? name.trim() : '';
-  if (!cleanName || cleanName.length > 120) return { error: 'Enter a name between 1 and 120 characters.' };
-  if (!['accept', 'decline'].includes(attendance)) return { error: 'Choose whether you will attend.' };
-  if (attendance === 'accept' && (!Number.isInteger(guests) || guests < 1 || guests > maxGuests)) return { error: 'Invalid guest count.' };
-  return { value: { name: cleanName, attendance, guests: attendance === 'decline' ? 0 : guests } };
-}
-
 function isDestination(value) {
   const text = value.trim();
   return text.length > 0 && !/^(?:[\w+.-]+:|\/\/)/.test(text);

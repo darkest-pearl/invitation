@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { countdown, eventTime, validateRsvp, safeDirections } from '../src/lib/wedding.js';
+import { countdown, eventTime, safeDirections } from '../src/lib/wedding.js';
 
 const now = Date.parse('2027-03-01T00:00:00Z');
 
@@ -41,10 +41,6 @@ test('DST gaps fail and explicit offsets disambiguate repeated local times', () 
   const later = eventTime('2024-11-03T01:30-05:00', zone);
   assert.equal(later - earlier, 3600000);
 });
-
-test('RSVP accepts valid name and count', () => assert.deepEqual(validateRsvp({name:'  Example Guest ',attendance:'accept',guests:2}),{value:{name:'Example Guest',attendance:'accept',guests:2}}));
-test('declines normalize headcount to zero', () => assert.equal(validateRsvp({name:'Guest',attendance:'decline',guests:4}).value.guests,0));
-test('invalid attendance, name or count is rejected', () => { for (const entry of [{name:'',attendance:'accept',guests:1},{name:'Guest',attendance:'maybe',guests:1},{name:'Guest',attendance:'accept',guests:0},{name:'Guest',attendance:'accept',guests:5},{name:'Guest',attendance:'accept',guests:1.5}]) assert.ok(validateRsvp(entry).error); });
 
 test('only explicitly approved directions and Maps share links are displayed', () => {
   for (const url of [

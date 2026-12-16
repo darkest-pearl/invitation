@@ -48,6 +48,6 @@ Adjust `transitions` in [the central configuration](src/wedding.config.js), or s
 
 The repository is public. Keep guest data, private photos, credentials and unapproved event details out of Git and client bundles. The robots meta tag requests no indexing and provides no access control.
 
-The RSVP form only opens a WhatsApp draft with an enabled, valid recipient. The guest sends it from WhatsApp. No database, administration tools or server-side submission are used. Never put a real recipient into a public preview.
+Attendance is assumed. Only a guest who cannot attend needs to respond. The single decline button opens a localized WhatsApp apology when the recipient is enabled and valid. The guest sends it from WhatsApp. No database, administration tools or server-side submission are used. Never put a real recipient into a public preview.
 
 Before distribution, personalize the invitation with approved content, verify gestures and screen-reader behavior on real devices and obtain final owner approval.

@@ -270,12 +270,3 @@
 .sheet:lang(ar) .countdown > div + div { border-left: 0; border-right: 1px solid var(--gold); }
 #rsvp .sheet { gap: 2.4cqi; padding-block: 17cqi 9cqi; }
 #rsvp .hero-divider { height: 3cqi; }
-#rsvp .rsvp-form:lang(ar) { font-size: max(1.08rem, 4.55cqi); }
-#rsvp .rsvp-form label:has(input[type="text"]) { white-space: nowrap; }
-#rsvp input { font-size: max(16px, 4.5cqi); }
-@media (max-height: 680px) {
-  #rsvp .sheet { gap: 1.4cqi; }
-  #rsvp .rsvp-form:lang(en) { width: 100%; font-size: .94rem; line-height: 1.2; }
-  #rsvp .reply-note { margin-top: 1.75cqi; font-size: .85rem; line-height: 1.25; }
-  #rsvp .reply-note:lang(ar) { font-size: .97rem; }
-}

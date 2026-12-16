@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createServer } from 'vite';
-import { wedding } from '../../src/wedding.config.js';
+import { localize, wedding } from '../../src/wedding.config.js';
 
 // Only test browsers see these settings. Gallery fixtures use public stationery.
 const art = '/assets/stationery/';
@@ -80,43 +80,36 @@ test('past event celebrates and optional dress code disappears from navigation',
   await expect(page.locator('.scene-progress button')).toHaveCount(5);
 });
 
-for (const [locale, reply, count] of [['ar', 'accept', '2'], ['en', 'decline', '0']]) {
-  test(`WhatsApp ${locale} ${reply} creates one private draft without submitting`, async ({ page, context }) => {
+for (const locale of ['ar', 'en']) {
+  test(`WhatsApp ${locale} opens only an explicit apology draft without submitting`, async ({ page, context }) => {
     const phone = '12025550123';
+    const copy = localize(locale).rsvp;
     const intercepted = [];
     // Cover the popup's very first navigation. No test data leaves localhost.
     await context.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => {
-      intercepted.push(new URL(route.request().url()));
+      intercepted.push({ method: route.request().method(), draft: new URL(route.request().url()) });
       return route.fulfill({ status: 200, contentType: 'text/plain', body: 'Intercepted' });
     });
-    await configure(page, { rsvp: { ...wedding.rsvp, enabled: true, phone, maxGuests: 2 } });
+    await configure(page, { rsvp: { ...wedding.rsvp, enabled: true, phone } });
     await page.goto(server.resolvedUrls.local[0]);
     if (locale === 'en') await page.locator('.language-toggle').tap();
     await page.locator('.instant-open').tap();
     await page.locator('.scene-progress [aria-controls="rsvp"]').tap();
 
-    const form = page.locator('#rsvp form');
-    const submit = form.getByRole('button');
-    await submit.tap();
-    await expect(form.getByRole('alert')).toBeVisible();
+    const card = page.locator('#rsvp');
+    await expect(card).toContainText(copy.prompt);
+    await expect(card.locator('form, input, select, textarea, a')).toHaveCount(0);
+    await expect(card.locator('button')).toHaveCount(1);
+    const decline = card.getByRole('button', { name: copy.decline, exact: true });
+    await expect(decline).toBeEnabled();
     expect(intercepted).toHaveLength(0);
-    const guest = 'Test & اختبار';
-    await form.getByRole('textbox').fill(guest);
-    const choice = form.locator('input[value="' + reply + '"]');
-    await choice.check();
-    const guests = form.getByRole('spinbutton');
-    if (reply === 'accept') await guests.fill(count);
-    else await expect(guests).toBeDisabled();
-    const label = (await guests.locator('..').textContent()).trim();
-    const response = (await choice.locator('..').textContent()).trim();
-    await submit.tap();
+    if (locale === 'ar') await decline.tap();
+    else await decline.press('Enter');
     await expect.poll(() => intercepted.length).toBe(1);
-    const [draft] = intercepted;
+    const [{ draft, method }] = intercepted;
+    expect(method).toBe('GET');
     expect(draft.origin + draft.pathname).toBe('https://wa.me/' + phone);
-    const text = draft.searchParams.get('text');
-    expect(text).toContain(response);
-    expect(text).toContain(guest);
-    expect(text).toContain(label + ': ' + count);
+    expect([...draft.searchParams]).toEqual([['text', copy.apology]]);
   });
 }
 
